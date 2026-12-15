@@ -69,6 +69,8 @@ public final class DtiData {
     private static final Map<String, Structure> structures = new LinkedHashMap<>();
     private static final Map<String, Project> projects = new LinkedHashMap<>();
     private static final List<String> protectedConditions = new ArrayList<>();
+    /** isProtected per condition id: the search asks it for every condition of every step. */
+    private static final Map<String, Boolean> protectedMemo = new HashMap<>();
     private static final Map<String, Set<String>> taught = new HashMap<>();
     private static Map<Support.By, Set<String>> suppressions = new EnumMap<>(Support.By.class);
     private static Set<String> changeable = Collections.emptySet();
@@ -106,6 +108,7 @@ public final class DtiData {
                 log.error("DTI: bad row in projects.csv: " + r, e);
             }
         }
+        protectedMemo.clear();
         for (Map<String, String> r : rows("condition", "protected_conditions.csv")) protectedConditions.add(r.get("condition"));
         suppressions = Support.lists(rows("condition", "suppressions.csv"), (r, e) -> log.error("DTI: bad row in suppressions.csv: " + r, e));
         for (Set<String> list : suppressions.values()) {
@@ -251,10 +254,14 @@ public final class DtiData {
     }
 
     public static boolean isProtected(String condition) {
+        Boolean memo = protectedMemo.get(condition);
+        if (memo != null) return memo;
+        boolean out = false;
         for (String p : protectedConditions) {
-            if (p.endsWith("*") ? condition.startsWith(p.substring(0, p.length() - 1)) : condition.equals(p)) return true;
+            if (p.endsWith("*") ? condition.startsWith(p.substring(0, p.length() - 1)) : condition.equals(p)) out = true;
         }
-        return false;
+        protectedMemo.put(condition, out);
+        return out;
     }
 
     public static TypeLadder ladder() {

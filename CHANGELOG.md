@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0
+
+- **The DTI Planner** is now how you terraform. DTI Projects, in the Terraforming tab of the Intel screen, has three pages: Projects, Your colonies and Known planets. The planner pages show once the Terraforming Control is unlocked (with AoTD: the Eridani-Utopia Charter researched) and terraforming is on.
+- **Not in the build menu:** the terraforming structures and the reverse projects (Atmospheric Siphon, Deep Core Extractor, Volatiles Extractor) are no longer in the build menu by default. The planner puts them in the build queue. The LunaLib setting **Terraforming in the build menu** (Terraforming tab, off by default) shows them there again. The Terraforming Control and Colony Development stay in the menu.
+- **Plans:** on Your colonies, a colony's plan is a list of structures. Add a step from the pictures, remove one, or drag it to another place. DTI puts one structure at a time in the build queue, the Terraforming Control first if the colony has none. A step that cannot start yet waits and says why. A plan can pause, resume and be cancelled; a change to a started plan waits for Change plan.
+- **Goals** fill a plan for you: Lowest hazard, Farm world, Aquaculture world, Terran (when the colony can reach it), and Custom, where you choose the farmland, marine life and organics you want and the conditions to remove or add. DTI looks up to 12 steps ahead and uses only the structures you have unlocked.
+- **Price, upkeep and time:** a plan shows its full price and what is still to pay, the upkeep now, while it runs and after, the hazard after, and the time to the goal in months or years.
+- **The terraforming fund:** plans pay only from it. Add money to it or take it back at any time. Drag the plans into an order: the top plan pays first. Pay up to here moves money from the fund to one plan; a plan you have not started yet is then kept.
+- **Structures that run:** a colony with terraforming structures or reverse projects being built, queued or at work and no plan gets a Custom plan of them, also in a save from 0.4.5. Pause plan pauses their projects. Cancel plan, and Remove on a step whose project runs, shut them down as the colony screen does, after a question.
+- **Known planets:** every fully surveyed planet that nobody owns, in a list with a search, condition filters (must have or must not have), a goal with the steps to reach it, and sorts by distance, hazard and steps. Show on map finds a planet on the map.
+- **Organics from life:** the Kerogen Culture (land with an atmosphere, Soil Engineering) and the Plankton Bloom (water worlds, Marine Ecology) raise a planet's organics one level a step, up to the best level its planet type has in the base game. They are expensive. Biosphere Seed Vaults fit them, and a LunaLib setting turns them off.
+- **Items and cores from storage:** with **Items from storage** (General tab, on by default), a DTI project that starts takes the best fitting DTI item from the colony's storage. With **AI cores from storage** (off by default), the Terraforming Control and the DTI project buildings take the best AI core from the colony's storage each day. DTI never replaces a core or an item you put in. A core or an item in a building draws the Luddic Path, and a core counts for Hegemony AI inspections.
+- **Research (with AoTD):** the DTI tab has 6 eras like AoTD's and fits on one screen, and every tech after the first has a line from a DTI tech it needs. The 28 old techs cost less: 1,570 days and 329 databanks in all, from 1,910 and 530. Some need a different DTI tech first: Magnetosphere Engineering needs Atmospheric Accretion, Atmospheric Remediation needs Weather Control, Cometary Hydrology needs Hydrosphere Extraction, Deep Core Extraction needs Crustal Engineering, Soil Engineering and Marine Ecology need Ecological Reclamation, and Gravitic Fields needs Impact Interdiction. A tech you have researched stays researched.
+- **8 new techs** (with AoTD), each with a small bonus: fewer project days, cheaper buildings, fewer goods, faster AI cores, less unrest, more time before a shortage sets a project back, and slower going back. **Unlock without AoTD research** and `DTI_Unlock` give the bonuses too. The tooltip of each setting a bonus changes says that a DTI research bonus can improve it.
+- The 10% upkeep cut of Atmospheric Forging, Stellar Arrays, Artificial Suns, Deep Crust Anchoring, Gaian Soils and Ocean Gardening now also counts with **Unlock without AoTD research** or `DTI_Unlock`.
+- The Projects page also lists the DTI structures being built.
+- The Stellar Mirror Array has a new picture.
+- Fix: a paused, stopped or going-back project no longer finishes at once when a lower **Project time multiplier** puts its progress past its new total; it finishes on its next day of work.
+- For Starsector 0.98.5a.
+
 ## 0.4.5
 
 - **Before and after:** when DTI changes a planet's type, its entry in the planet history shows the old and the new planet side by side.

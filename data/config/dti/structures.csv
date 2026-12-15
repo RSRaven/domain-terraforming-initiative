@@ -34,3 +34,5 @@ dti_domed_cities,,dti_tech_sealed_habitats,dti_enable_domes,,,colony,,,
 dti_city_agrav_grid,,dti_tech_gravitic_fields,dti_enable_agrav_grid,,,colony,,,
 dti_impact_defense_grid,,dti_tech_impact_interdiction,dti_enable_impact_grid,,,colony,,,
 dti_hydroponic_farms,,dti_tech_hydroponics,dti_enable_hydroponics,,,colony,,,
+dti_kerogen_culture,,dti_tech_soil,dti_enable_organics,,,,TRUE,,seed_vault
+dti_plankton_bloom,,dti_tech_marine,dti_enable_organics,,,,TRUE,,seed_vault

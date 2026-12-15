@@ -29,12 +29,14 @@ import dti.logic.Extraction;
 import dti.logic.Firsts;
 import dti.logic.Items;
 import dti.logic.Light;
+import dti.logic.PlanSteps;
 import dti.logic.Pollution;
 import dti.logic.ProjectClock;
 import dti.logic.ProjectClock.State;
 import dti.logic.ProjectRow;
 import dti.logic.ProjectRow.Misfit;
 import dti.logic.Support;
+import dti.logic.TechBonus;
 import dti.logic.TypeLadder;
 
 import java.awt.Color;
@@ -109,9 +111,9 @@ public class ProjectStructure extends BaseIndustry {
         return totalDays(project());
     }
 
-    /** Days of work for a project, after the time setting. */
+    /** Days of work for a project, after the time setting and the research bonus. */
     public static float totalDays(DtiData.Project p) {
-        return p == null ? 1f : Math.max(1f, p.days * DtiSettings.number("dti_projectTimeMult", 1f));
+        return p == null ? 1f : TechBonus.days(p.days * DtiSettings.number("dti_projectTimeMult", 1f), ResearchBonus::has);
     }
 
     /** Terraforming or Colony Development; a structure with no row counts as terraforming. */
@@ -154,13 +156,25 @@ public class ProjectStructure extends BaseIndustry {
         return ownerAtStart != null && !ownerAtStart.equals(market.getFactionId());
     }
 
+    /** The colony changed owner and the lost colony setting pauses its projects. */
+    private boolean ownerPaused() {
+        return ownerChanged() && "pause".equals(DtiSettings.lostColony());
+    }
+
     /** Recounts the short goods and works out the state and speed. No side effects. */
     private void refresh() {
         rules = DtiSettings.rules();
         MemoryAPI memory = Global.getSector().getMemoryWithoutUpdate();
         shortGoods = memory.contains(TEST_SHORT) ? memory.getInt(TEST_SHORT) : getAllDeficit().size();
-        boolean paused = ownerChanged() && "pause".equals(DtiSettings.lostColony());
+        boolean paused = ownerPaused() || Planner.projectPaused(market, getId());
         state = ProjectClock.state(paused, keepsPolluting(project()) || blocker(project()) != null, !noControl(), shortGoods, shortageDays, rules);
+    }
+
+    /** The colony's DTI plan paused or went on: the state, and the yield it allows, change now. */
+    public void recheck() {
+        if (!running()) return;
+        refresh();
+        reapply();
     }
 
     /** Why the running project no longer fits the colony, or null ({@link dti.logic.ProjectRow#misfit}). Suppression does not count here. */
@@ -198,10 +212,11 @@ public class ProjectStructure extends BaseIndustry {
 
     /**
      * The good of the mining deposit this project takes away (vanilla's ResourceDepositsCondition: a deposit that Mining
-     * works), or null. Such a project is an extraction, with a yield and a fallout.
+     * works), or null. Such a project is an extraction, with a yield and a fallout. A row that raises the deposit a level
+     * (organics) is none.
      */
     public static String depositGood(DtiData.Project p) {
-        String good = p == null ? null : ResourceDepositsCondition.COMMODITY.get(p.condition);
+        String good = p == null || ProjectRow.raises(p.condition, p.adds) ? null : ResourceDepositsCondition.COMMODITY.get(p.condition);
         return good != null && Industries.MINING.equals(ResourceDepositsCondition.INDUSTRY.get(good)) ? good : null;
     }
 
@@ -239,6 +254,7 @@ public class ProjectStructure extends BaseIndustry {
         ownerAtStart = market.getFactionId();
         begin(p);
         placeOrbit();
+        AutoFit.item(this);
     }
 
     /** {@link dti.CaptiveSun} swaps an old Fusion Lamp for its star. */
@@ -334,11 +350,14 @@ public class ProjectStructure extends BaseIndustry {
         }
     }
 
-    /** Moves progress by days of work (negative: back). The project ends when it reaches its total. Used by DTI_Progress. */
+    /**
+     * Moves progress by days of work (negative: back). The project ends when a move forward reaches its total
+     * ({@link ProjectClock#finishes}). Used by DTI_Progress.
+     */
     public void addProgress(float days) {
         if (!running()) return;
         progress = ProjectClock.progress(progress, 1f, days, totalDays());
-        if (progress >= totalDays()) finishProject();
+        if (ProjectClock.finishes(progress, totalDays(), days)) finishProject();
     }
 
     /** Console FastBuild calls this on every building that is building or upgrading: it finishes the project too. */
@@ -362,7 +381,8 @@ public class ProjectStructure extends BaseIndustry {
         Set<String> before = Terraform.conditionIds(market);
         Set<String> after = p.after(before);
         List<String> lines = new ArrayList<>();
-        // Farmland and marine life get one line each below, "Farmland: Poor -> Adequate".
+        // The planner predicts this end with Survey.after: a change to the order of the steps below goes there too.
+        // Each level kind (farmland, marine life, organics) gets one line below, "Farmland: Poor -> Adequate".
         if (!p.condition.isEmpty()) {
             Terraform.removeCondition(market, p.condition);
             if (!ProjectRow.level(p.condition)) lines.add(Terraform.conditionName(p.condition) + " removed");
@@ -468,10 +488,12 @@ public class ProjectStructure extends BaseIndustry {
 
     /** Repeat mode: the step ended (title); a message with these lines and the next step, which starts now. */
     private void nextStep(DtiData.Project next, String title, List<String> lines) {
+        Planner.stepEnded(market, getId());
         lines.add("Step " + (step() + 1) + " starts: it " + does(next));
         Terraform.message(market, getCurrentName() + ": " + title, lines.toArray(new String[0]));
         step = step() + 1;
         begin(next);
+        AutoFit.item(this);
         reapply();
     }
 
@@ -491,6 +513,7 @@ public class ProjectStructure extends BaseIndustry {
     /** Ends the project without unrest and removes the structure. Its AI core and item go to the colony's storage ({@link #close}). */
     private void end(String title, String... lines) {
         ended = true;
+        Planner.stepEnded(market, getId());
         close(this, title, lines);
     }
 
@@ -537,14 +560,11 @@ public class ProjectStructure extends BaseIndustry {
     @Override
     public void notifyBeingRemoved(MarketAPI.MarketInteractionMode mode, boolean forUpgrade) {
         super.notifyBeingRemoved(mode, forUpgrade);
+        if (!forUpgrade && !ended) Planner.removed(market, getId(), getCurrentName(), running());
         // DTI's own ends set ended first, so running() is false for them.
-        DtiData.Project p = project();
-        if (!forUpgrade && depositGood(p) != null && Extraction.fallout(!running(), ownerChanged(), market.hasCondition(p.condition))) {
-            ExtractionFallout.later(market, getCurrentName());
-        }
+        if (!forUpgrade && poisonsWhenRemoved()) ExtractionFallout.later(market, getCurrentName());
         if (running() && !forUpgrade) {
-            ProjectClock.Rules r = DtiSettings.rules();
-            int points = ProjectClock.freeRemoval(step()) ? 0 : ProjectClock.removalUnrest(progress / totalDays(), r);
+            int points = removalUnrest();
             if (points > 0) RecentUnrest.get(market).add(points, (area() == Area.TERRAFORMING ? "Terraforming project" : "Colony project") + " cancelled");
             ended = true;
         }
@@ -553,6 +573,17 @@ public class ProjectStructure extends BaseIndustry {
         // Shut down, or ended with nothing changed: its objects leave the orbit too.
         if (orbit != null) Terraform.removeOrbitObjects(orbit);
         orbit = null;
+    }
+
+    /** The recent unrest a removal gives now: none unless the project runs, none in a free step. */
+    public int removalUnrest() {
+        return !running() || ProjectClock.freeRemoval(step()) ? 0 : ProjectClock.removalUnrest(progress / totalDays(), DtiSettings.rules());
+    }
+
+    /** A removal now poisons the colony: an extraction that runs while its deposit is still there ({@link Extraction#fallout}). */
+    public boolean poisonsWhenRemoved() {
+        DtiData.Project p = project();
+        return depositGood(p) != null && Extraction.fallout(!running(), ownerChanged(), market.hasCondition(p.condition));
     }
 
     // ---- effects on the colony ----
@@ -609,26 +640,40 @@ public class ProjectStructure extends BaseIndustry {
         return paid != null ? paid : price(market == null ? null : DtiData.target(getId(), market), getSpec());
     }
 
-    /** The menu price of a step: its row's cost mult, else the industries.csv cost, after the build cost setting. */
+    /** The menu price of a step: its row's cost mult, else the industries.csv cost, after the build cost setting and the research bonus. */
     public static float price(DtiData.Project p, com.fs.starfarer.api.loading.IndustrySpecAPI spec) {
         // The game turns a cost mult into credits this way when it loads industries.csv.
         float cost = p == null || p.cost == null ? spec.getCost()
                 : p.cost * Global.getSettings().getFloat("creditsPerCostUnit") * Global.getSettings().getFloat("industryBuildCostMult");
-        return cost * DtiSettings.number("dti_buildCostMult", 1f);
+        return TechBonus.buildCost(cost * DtiSettings.number("dti_buildCostMult", 1f), ResearchBonus::has);
     }
 
     // ---- AI cores: the core here sets the speed; the Control's core cuts the upkeep ----
 
-    /** A researched tier 2 tech cuts the upkeep of its whole line ({@link DtiData#lineTech}). */
+    /** A tier 2 tech that counts ({@link ResearchBonus#has}) cuts the upkeep of its whole line ({@link DtiData#lineTech}). */
     public static final float RESEARCH_UPKEEP_MULT = 0.9f;
     private static final String RESEARCH_UPKEEP_KEY = "dti_research_upkeep";
+
+    /** DTI's own cuts of a structure's upkeep on this colony, as below: the Control's core (terraforming only), the line's research. */
+    public static float upkeepCut(MarketAPI market, String structureId) {
+        DtiData.Structure s = DtiData.structure(structureId);
+        float mult = s == null || s.area == Area.TERRAFORMING ? ProjectClock.upkeepMult(TerraformingControl.coreId(market), DtiSettings.rules()) : 1f;
+        String tech = DtiData.lineTech(structureId);
+        return tech != null && ResearchBonus.has(tech) ? mult * RESEARCH_UPKEEP_MULT : mult;
+    }
+
+    /** The hazard the running project takes away now, by its progress ({@link ProjectClock#hazardCut}); 0 when none. */
+    public float hazardCut() {
+        com.fs.starfarer.api.combat.MutableStat.StatMod mod = market.getHazard().getFlatStatMod(getModId());
+        return mod == null ? 0f : -mod.getValue();
+    }
 
     @Override
     protected void applyAICoreToIncomeAndUpkeep() {
         // The Control's core cuts the upkeep of terraforming structures only; a core here never cuts upkeep.
         if (area() == Area.TERRAFORMING) TerraformingControl.applyUpkeepCut(this);
         String tech = DtiData.lineTech(getId());
-        if (tech != null && Unlocks.researched(tech)) getUpkeep().modifyMult(RESEARCH_UPKEEP_KEY, RESEARCH_UPKEEP_MULT, Unlocks.techName(tech));
+        if (tech != null && ResearchBonus.has(tech)) getUpkeep().modifyMult(RESEARCH_UPKEEP_KEY, RESEARCH_UPKEEP_MULT, Unlocks.techName(tech));
         else getUpkeep().unmodifyMult(RESEARCH_UPKEEP_KEY);
     }
 
@@ -747,7 +792,11 @@ public class ProjectStructure extends BaseIndustry {
 
     /** The colony's system has a star whose light the Solar Concentrator and the Mirrors can use ({@link Light#realStar}). */
     public static boolean realStar(MarketAPI market) {
-        StarSystemAPI system = market.getStarSystem();
+        return realStar(market.getStarSystem());
+    }
+
+    /** The system has a star whose light the Solar Concentrator and the Mirrors can use; false in hyperspace. */
+    public static boolean realStar(StarSystemAPI system) {
         if (system == null) return false;
         List<Boolean> blackHoles = new ArrayList<>();
         for (PlanetAPI star : new PlanetAPI[]{system.getStar(), system.getSecondary(), system.getTertiary()}) {
@@ -756,14 +805,43 @@ public class ProjectStructure extends BaseIndustry {
         return Light.realStar(system.isNebula(), system.isDeepSpace(), blackHoles);
     }
 
+    /**
+     * The build menu shows a terraforming structure only with the menu setting on ({@link dti.Planner#inMenu}); else the
+     * DTI Planner queues it, and the game builds what the planner queued.
+     */
     @Override
     public boolean isAvailableToBuild() {
-        return offered() && !conditionTaken(this);
+        return offered() && !conditionTaken(this) && (Planner.inMenu(getId()) || Planner.queued(market, getId()));
+    }
+
+    @Override
+    public void startBuilding() {
+        super.startBuilding();
+        Planner.started(market, getId());
     }
 
     @Override
     public boolean showWhenUnavailable() {
-        return offered();
+        return offered() && Planner.inMenu(getId());
+    }
+
+    /** Reasons of {@link #queueBlock}: a structure the player has not unlocked outside AoTD ({@link PlanSteps#NEEDS_RESEARCH} with it), a missing Control. */
+    public static final String LOCKED = "Not unlocked yet", NEEDS_CONTROL = "Needs a Terraforming Control";
+
+    /**
+     * Why the DTI Planner cannot queue this structure now, or null: the build menu's rules without the menu setting. With
+     * a row id, the menu must offer that same project row now.
+     */
+    public String queueBlock(String rowId) {
+        if (!Unlocks.unlocked(getId())) {
+            String tech = Unlocks.needs(getId());
+            return tech != null ? PlanSteps.NEEDS_RESEARCH + tech : LOCKED;
+        }
+        if (market.getIndustry(DtiData.CONTROL) == null) return NEEDS_CONTROL;
+        DtiData.Project p = offered() ? menuTarget(getId(), market) : null;
+        if (p == null) return keepsPolluting(DtiData.target(getId(), market)) ? "A building on the colony still pollutes it" : PlanSteps.NOT_NOW;
+        if (rowId != null && !rowId.equals(p.id)) return PlanSteps.NOT_NOW;
+        return takenReason(this);
     }
 
     @Override
@@ -925,7 +1003,7 @@ public class ProjectStructure extends BaseIndustry {
     }
 
     /** What a project does, for the tooltips: "removes Hot", "adds Mild Climate", "turns Poor Farmland into Adequate Farmland". */
-    static String does(DtiData.Project p) {
+    public static String does(DtiData.Project p) {
         // A ladder marker has no name for the player; the tooltip shows the planet type after the project.
         boolean adds = !p.adds.isEmpty() && !DtiData.ladder().marker(p.adds);
         if (p.condition.isEmpty()) return adds ? "adds " + Terraform.conditionName(p.adds) : "changes the planet";
@@ -941,7 +1019,7 @@ public class ProjectStructure extends BaseIndustry {
     /** Why the project is not running at full speed; blank while it runs. */
     public String reason() {
         if (state() == State.RUNNING) return "";
-        if (state() == State.PAUSED) return "The colony changed owner, and the settings pause its projects.";
+        if (state() == State.PAUSED) return ownerPaused() ? "The colony changed owner, and the settings pause its projects." : "Its DTI plan is paused." + (DtiSettings.terraforming() ? " Resume the plan in DTI Projects." : "");
         if (state() == State.WAITING) {
             String blocker = blocker(project());
             if (blocker != null) return "Waiting: " + Terraform.conditionName(blocker) + " holds this project until it is gone.";
@@ -958,11 +1036,11 @@ public class ProjectStructure extends BaseIndustry {
     }
 
     /**
-     * The goods the project needs every month, after dti_goodsMult: the basic goods (the goods column) less the item's
+     * The goods the project needs every month, after dti_goodsMult and the research bonus: the basic goods (the goods column) less the item's
      * cut ({@link Items#goodsMult}), and with AoTD the AoTD goods, which no item cuts.
      */
     private Map<String, Integer> goods(DtiData.Project p) {
-        float mult = DtiSettings.number("dti_goodsMult", 1f);
+        float mult = TechBonus.goodsMult(DtiSettings.number("dti_goodsMult", 1f), ResearchBonus::has);
         Map<String, Integer> out = new LinkedHashMap<>();
         for (Map.Entry<String, Integer> e : p.goods.entrySet()) out.put(e.getKey(), Cells.scaled(e.getValue(), mult * Items.goodsMult(itemId())));
         if (Unlocks.aotd()) {

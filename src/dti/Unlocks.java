@@ -18,14 +18,16 @@ public final class Unlocks {
         return Global.getSettings().getModManager().isModEnabled("aotd_vok");
     }
 
-    /** The player researched this tech in AoTD. Without AoTD there is no research, so false. */
-    public static boolean researched(String techId) {
-        return aotd() && AotdResearch.researched(techId);
-    }
-
     /** The tech's name on the AoTD research screen. */
     public static String techName(String techId) {
         return AotdResearch.name(techId);
+    }
+
+    /** The name of the AoTD tech the player must research to use this structure, or null: unlocked, no tech, or no AoTD. */
+    public static String needs(String structureId) {
+        if (!aotd() || unlocked(structureId)) return null;
+        DtiData.Structure s = DtiData.structure(structureId);
+        return s != null && !s.tech.isEmpty() ? techName(s.tech) : null;
     }
 
     public static boolean unlocked(String structureId) {

@@ -99,6 +99,15 @@ public final class ProjectClock {
     }
 
     /**
+     * Does the project finish after a move of {@code move} days of work? Only a move forward finishes it. Progress can
+     * pass a total that became smaller (a bonus tech, a lower time setting): a project that does not run then stays at
+     * its total and finishes on its next day of work.
+     */
+    public static boolean finishes(float progress, float totalDays, float move) {
+        return move > 0f && progress >= totalDays;
+    }
+
+    /**
      * The hazard cut while a project runs: the hazard of the condition it removes minus the hazard of the one it adds,
      * times the progress share. An added good condition (mild climate, -25%) lowers the hazard little by little; a
      * project never raises it while it runs.

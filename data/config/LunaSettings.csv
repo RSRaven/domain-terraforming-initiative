@@ -3,7 +3,10 @@ dti_unlockWithoutQuests,Unlock without quests,Boolean,true,,"Every DTI technolog
 dti_unlockWithoutResearch,Unlock without AoTD research,Boolean,false,,"With Ashes of the Domain - Vaults of Knowledge: every found DTI technology is unlocked without AoTD research. Until the quests come, every technology in the AoTD tree counts as found.",,,General
 dti_lostColony,When a colony changes owner,Radio,Keep,"Keep, Pause, Remove","What happens to running projects when their colony changes owner. Keep: they go on for the new owner. Pause: they stop until the colony comes back. Remove: the structures are removed.",,,General
 dti_ecologyEvents,Ecology events,Boolean,true,,"Sometimes a running project gets a small event with a choice, in the Intel tab. With no answer in 30 days, the last choice applies. Off: no new events.",,,General
+dti_autoFitItems,Items from storage,Boolean,true,,"On: when a DTI project or one of its steps starts, DTI puts the best fitting DTI item from the colony's storage into its structure, if it has none. The item stays in until the project or step ends, and wears then. An item in a building draws the Luddic Path.",,,General
+dti_autoFitCores,AI cores from storage,Boolean,false,,"On: each day DTI puts the best AI core from a colony's storage into its Terraforming Control and its DTI project structures that have no core. It never replaces a core you put in. A core in a building draws the Luddic Path and counts for Hegemony AI inspections.",,,General
 dti_terraforming,Enable terraforming content,Boolean,true,,"Off: no Terraforming Control, no terraforming project, and the terraforming research stays locked. Built ones keep working. Turn it off to use the terraforming of another mod, such as TaSC, DIY Planets or Terraforming Made Easy.",,,Terraforming
+dti_buildMenuRows,Terraforming in the build menu,Boolean,false,,"Off: the DTI Planner (in the Intel tab, Terraforming, DTI Projects) puts the terraforming structures in a colony's build queue, and the build menu does not show them. On: the build menu shows them too, as before 0.5.0. The Terraforming Control and Colony Development are always in the menu.",,,Terraforming
 dti_enable_scrubber,Atmospheric Scrubber,Boolean,true,,"Offer the Atmospheric Scrubber (removes toxic atmosphere).",,,Terraforming
 dti_enable_vent,Atmospheric Vent,Boolean,true,,"Offer the Atmospheric Vent (removes dense atmosphere).",,,Terraforming
 dti_enable_accretor,Atmospheric Accretor and Forge,Boolean,true,,"Offer the Atmospheric Accretor and the Atmospheric Forge (thin and no atmosphere).",,,Terraforming
@@ -25,6 +28,7 @@ dti_enable_climate,Climate Harmonizer,Boolean,true,,"Offer the Climate Harmonize
 dti_enable_marine,Reef Seeder and Ocean Seeding Fleet,Boolean,true,,"Offer the Reef Seeder and the Ocean Seeding Fleet (marine life on water worlds: none to sparse to thriving, then thriving to abundant).",,,Terraforming
 dti_enable_lobster,Lobster Hatchery,Boolean,true,,"Offer the Lobster Hatchery (Volturnian lobster on a water world with abundant marine life). Only in games without Ashes of the Domain - Vaults of Knowledge.",,,Terraforming
 dti_lobsterDiktat,Lobster Hatchery: Diktat standing loss,Int,-200,,"When a Lobster Hatchery finishes on your colony, your standing with the Sindrian Diktat changes by this much. -200: it always ends at -100 (Vengeful). 0: no change.",-200,0,Terraforming
+dti_enable_organics,Kerogen Culture and Plankton Bloom,Boolean,true,,"Offer the Kerogen Culture and the Plankton Bloom (organics up one level a step, as far as the planet type allows: the Culture on land with an atmosphere, the Bloom on water worlds).",,,Terraforming
 dti_colonyDevelopment,Enable colony development content,Boolean,true,,"Off: no Colony Development building in the build menu, and its AoTD technology cannot be researched. Built ones keep working.",,,Colony Development
 dti_enable_civic_integration,Civic Integration,Boolean,true,,"Offer Civic Integration (brings a decivilized subpopulation into the colony).",,,Colony Development
 dti_enable_labor_camps,Labor Camps,Boolean,true,,"Offer the Labor Camps (put a decivilized subpopulation to work).",,,Colony Development
@@ -43,22 +47,22 @@ dti_purgeUnrest,Purge Detachment recent unrest,Int,3,,"Recent unrest on the colo
 dti_purgeStanding,Purge Detachment standing loss,Int,10,,"Standing lost with each faction that cares about atrocities (in vanilla: the Hegemony, the independents, the Luddic Church and the Persean League) when a Purge Detachment finishes.",0,100,Colony Development
 dti_domeDefense,Domed and Sky Cities ground defense in percent,Int,25,,"Ground defense of a colony with Domed Cities or Sky Cities, in percent of what it would be. 25: a quarter.",1,500,Colony Development
 dti_seafloorDefense,Seafloor Cities ground defense in percent,Int,200,,"Ground defense of a colony with Seafloor Cities, in percent of what it would be. 200: double.",1,500,Colony Development
-dti_projectTimeMult,Project time multiplier,Double,1.0,,"Multiplies the days of every project.",0.1,5,Balance
-dti_buildCostMult,Build cost multiplier,Double,1.0,,"Multiplies the build cost of every project building.",0.1,5,Balance
-dti_goodsMult,Goods multiplier,Double,1.0,,"Multiplies the monthly goods of every project (rounded, at least 1 while above 0).",0,5,Balance
-dti_coreBonusGamma,Gamma core project speed bonus in percent,Int,25,,"Project speed bonus of a gamma core in the project building.",0,300,Balance
-dti_coreBonusBeta,Beta core project speed bonus in percent,Int,50,,"Project speed bonus of a beta core in the project building.",0,300,Balance
-dti_coreBonusAlpha,Alpha core project speed bonus in percent,Int,100,,"Project speed bonus of an alpha core in the project building.",0,300,Balance
-dti_declineAfterDays,Days of shortage before going back,Int,60,,"A shortage that lasts this many days in a row makes the project lose progress.",1,365,Balance
-dti_goingBackNone,Going back speed with no AI core in percent,Int,200,,"How fast progress goes back (no Terraforming Control, or goods short), as a share of normal speed, with no AI core in the project building.",0,500,Balance
-dti_goingBackGamma,Going back speed with a gamma core in percent,Int,150,,"Going back speed with a gamma core in the project building.",0,500,Balance
-dti_goingBackBeta,Going back speed with a beta core in percent,Int,100,,"Going back speed with a beta core in the project building.",0,500,Balance
-dti_goingBackAlpha,Going back speed with an alpha core in percent,Int,50,,"Going back speed with an alpha core in the project building.",0,500,Balance
+dti_projectTimeMult,Project time multiplier,Double,1.0,,"Multiplies the days of every project. With AoTD, a DTI research bonus can improve this number.",0.1,5,Balance
+dti_buildCostMult,Build cost multiplier,Double,1.0,,"Multiplies the build cost of every project building. With AoTD, a DTI research bonus can improve this number.",0.1,5,Balance
+dti_goodsMult,Goods multiplier,Double,1.0,,"Multiplies the monthly goods of every project (rounded, at least 1 while above 0). With AoTD, a DTI research bonus can improve this number.",0,5,Balance
+dti_coreBonusGamma,Gamma core project speed bonus in percent,Int,25,,"Project speed bonus of a gamma core in the project building. With AoTD, a DTI research bonus can improve this number.",0,300,Balance
+dti_coreBonusBeta,Beta core project speed bonus in percent,Int,50,,"Project speed bonus of a beta core in the project building. With AoTD, a DTI research bonus can improve this number.",0,300,Balance
+dti_coreBonusAlpha,Alpha core project speed bonus in percent,Int,100,,"Project speed bonus of an alpha core in the project building. With AoTD, a DTI research bonus can improve this number.",0,300,Balance
+dti_declineAfterDays,Days of shortage before going back,Int,60,,"A shortage that lasts this many days in a row makes the project lose progress. With AoTD, a DTI research bonus can improve this number.",1,365,Balance
+dti_goingBackNone,Going back speed with no AI core in percent,Int,200,,"How fast progress goes back (no Terraforming Control, or goods short), as a share of normal speed, with no AI core in the project building. With AoTD, a DTI research bonus can improve this number.",0,500,Balance
+dti_goingBackGamma,Going back speed with a gamma core in percent,Int,150,,"Going back speed with a gamma core in the project building. With AoTD, a DTI research bonus can improve this number.",0,500,Balance
+dti_goingBackBeta,Going back speed with a beta core in percent,Int,100,,"Going back speed with a beta core in the project building. With AoTD, a DTI research bonus can improve this number.",0,500,Balance
+dti_goingBackAlpha,Going back speed with an alpha core in percent,Int,50,,"Going back speed with an alpha core in the project building. With AoTD, a DTI research bonus can improve this number.",0,500,Balance
 dti_controlUpkeepGamma,Control gamma core upkeep cut in percent,Int,15,,"A gamma core in the Terraforming Control cuts the upkeep of the Control and of every terraforming structure on the colony.",0,100,Balance
 dti_controlUpkeepBeta,Control beta core upkeep cut in percent,Int,30,,"The same, for a beta core in the Terraforming Control.",0,100,Balance
 dti_controlUpkeepAlpha,Control alpha core upkeep cut in percent,Int,50,,"The same, for an alpha core in the Terraforming Control.",0,100,Balance
-dti_unrestStopped,Stability penalty: stopped,Int,1,,"Stability penalty while a project is stopped.",0,10,Unrest
-dti_unrestGoingBack,Stability penalty: going back,Int,2,,"Stability penalty while a project goes back.",0,10,Unrest
+dti_unrestStopped,Stability penalty: stopped,Int,1,,"Stability penalty while a project is stopped. With AoTD, a DTI research bonus can improve this number.",0,10,Unrest
+dti_unrestGoingBack,Stability penalty: going back,Int,2,,"Stability penalty while a project goes back. With AoTD, a DTI research bonus can improve this number.",0,10,Unrest
 dti_unrestRemoved,Recent unrest: project removed,Int,2,,"Recent unrest when you remove a running project, plus 1 for each full quarter of the progress lost.",0,10,Unrest
 dti_falloutStability,Stability penalty: extraction fallout,Int,2,,How much stability a colony loses when an extractor is removed before its deposit is gone. It lasts until the pollution is gone.,0,5,Unrest
 dti_usTargets,Unknown Skies target types,Boolean,true,,"Terraforming can turn worlds into Unknown Skies types (for example Alpine or Savannah).",,,Planet types

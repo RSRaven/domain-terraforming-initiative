@@ -27,6 +27,13 @@ public class TerraformingControl extends BaseIndustry {
         if (dti.PlanetIntel.get(market) != null) dti.PlanetIntel.note(market, getCurrentName() + " built");
     }
 
+    /** A shutdown or a cancelled build pauses the colony's plan, unless it is the untouched plan DTI made ({@link dti.Planner#removed}): the planner never buys a new Control by itself. */
+    @Override
+    public void notifyBeingRemoved(MarketAPI.MarketInteractionMode mode, boolean forUpgrade) {
+        super.notifyBeingRemoved(mode, forUpgrade);
+        if (!forUpgrade) dti.Planner.removed(market, getId(), getCurrentName(), false);
+    }
+
     @Override
     public boolean isAvailableToBuild() {
         return super.isAvailableToBuild() && DtiSettings.terraforming() && market.getPlanetEntity() != null && Unlocks.unlocked(getId());

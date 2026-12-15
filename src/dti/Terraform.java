@@ -134,23 +134,28 @@ public final class Terraform {
     /** Adds "habitable" when vanilla would give it to this planet and nothing blocks it. True when added. */
     public static boolean restoreHabitable(MarketAPI market) {
         PlanetAPI planet = market.getPlanetEntity();
-        if (planet == null) return false;
-        Object type = Global.getSettings().getSpec(PlanetGenDataSpec.class, planet.getTypeId(), true);
-        Object hab = Global.getSettings().getSpec(ConditionGenDataSpec.class, Conditions.HABITABLE, true);
-        if (!(type instanceof PlanetGenDataSpec) || !(hab instanceof ConditionGenDataSpec)) return false;
-        String category = ((PlanetGenDataSpec) type).getCategory();
-        boolean habitableCategory = ((ConditionGenDataSpec) hab).hasMultiplier(category) && ((ConditionGenDataSpec) hab).getMultiplier(category) > 0;
-        Set<String> blockers = new LinkedHashSet<>();
-        for (ConditionGenDataSpec s : Global.getSettings().getAllSpecs(ConditionGenDataSpec.class)) {
-            if (s.requiresNotAnyContains(Conditions.HABITABLE)) blockers.add(s.getId());
-        }
-        if (!TypeLadder.missingHabitable(habitableCategory, conditionIds(market), blockers)) return false;
+        if (planet == null || !TypeLadder.missingHabitable(habitableType(planet.getTypeId()), conditionIds(market), habitableBlockers())) return false;
         addCondition(market, Conditions.HABITABLE);
         return true;
     }
 
-    /** The drying marker of the Hydrosphere Extractor: a step that uses it keeps the farmland, at most the new best level (from a sea: the marine life). */
-    public static final String DRIED = "dti_dried";
+    /** Vanilla gives "habitable" to planets of this type: its category has a habitable multiplier above 0 (condition_gen_data.csv). */
+    static boolean habitableType(String typeId) {
+        Object type = Global.getSettings().getSpec(PlanetGenDataSpec.class, typeId, true);
+        Object hab = Global.getSettings().getSpec(ConditionGenDataSpec.class, Conditions.HABITABLE, true);
+        if (!(type instanceof PlanetGenDataSpec) || !(hab instanceof ConditionGenDataSpec)) return false;
+        String category = ((PlanetGenDataSpec) type).getCategory();
+        return ((ConditionGenDataSpec) hab).hasMultiplier(category) && ((ConditionGenDataSpec) hab).getMultiplier(category) > 0;
+    }
+
+    /** The conditions vanilla never gives with "habitable": those whose requiresNotAny holds it. It loops every condition spec. */
+    static Set<String> habitableBlockers() {
+        Set<String> blockers = new LinkedHashSet<>();
+        for (ConditionGenDataSpec s : Global.getSettings().getAllSpecs(ConditionGenDataSpec.class)) {
+            if (s.requiresNotAnyContains(Conditions.HABITABLE)) blockers.add(s.getId());
+        }
+        return blockers;
+    }
 
     /** Applies a ladder result: the new type, then the added and removed conditions, then the farmland of a new type. */
     public static void applyType(MarketAPI market, TypeLadder.Result result) {
@@ -262,24 +267,11 @@ public final class Terraform {
         message(market, name + ": Shut down", lines.toArray(new String[0]));
     }
 
-    /**
-     * The farmland after this ladder result ({@link Farmland#afterTypeChange}): the same for no new type or a type with no
-     * ladder row. A drying step (the ladder used {@link #DRIED}) keeps the farmland, at most the new type's best level;
-     * from a water world, the marine life becomes the farmland ({@link Farmland#fromMarine}).
-     */
+    /** The farmland after this ladder result on the colony as it is now ({@link TypeLadder#farmlandAfter}). */
     private static Farmland farmlandAfter(MarketAPI market, TypeLadder.Result result) {
         PlanetAPI planet = market.getPlanetEntity();
-        Farmland now = Farmland.present(result.conditions);
-        if (planet == null || result.type.equals(planet.getTypeId())) return now;
-        TypeLadder.TypeRow row = DtiData.ladder().row(result.type, ladderEnv());
-        if (row == null) return now;
-        boolean dried = market.hasCondition(DRIED) && !result.conditions.contains(DRIED);
-        if (dried && "ocean".equals(archetype(market))) {
-            int food = 0;
-            for (String c : FoodBuildings.MARINE) if (market.hasCondition(c)) food = FoodBuildings.marineFood(c);
-            now = Farmland.fromMarine(food);
-        }
-        return Farmland.afterTypeChange(now, row.farmlandFloor, row.farmlandBest, result.conditions.contains(Conditions.MILD_CLIMATE), dried);
+        if (planet == null) return Farmland.present(result.conditions);
+        return DtiData.ladder().farmlandAfter(planet.getTypeId(), conditionIds(market), result, ladderEnv());
     }
 
     /** Sets the farmland to this level, removing any other. */
@@ -337,12 +329,17 @@ public final class Terraform {
     }
 
     public static void message(MarketAPI market, String title, String... lines) {
+        message(market, MessageClickAction.COLONY_INFO, market, title, lines);
+    }
+
+    /** A message on the player's colony whose click does the action with custom (vanilla's addMessage), noted in the planet's file. */
+    public static void message(MarketAPI market, MessageClickAction click, Object custom, String title, String... lines) {
         if (!market.isPlayerOwned()) return;
         MessageIntel intel = new MessageIntel(title + " at " + market.getName(), Misc.getBasePlayerColor());
         for (String line : lines) intel.addLine(BaseIntelPlugin.BULLET + line);
         intel.setIcon(Global.getSector().getPlayerFaction().getCrest());
         intel.setSound(BaseIntelPlugin.getSoundStandardUpdate());
-        Global.getSector().getCampaignUI().addMessage(intel, MessageClickAction.COLONY_INFO, market);
+        Global.getSector().getCampaignUI().addMessage(intel, click, custom);
         PlanetIntel.note(market, title, lines);
     }
 }

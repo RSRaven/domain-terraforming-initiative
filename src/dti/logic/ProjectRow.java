@@ -137,8 +137,8 @@ public class ProjectRow {
      * Null when the row fits a planet with these conditions and this archetype (null for a blocked type), else why
      * not. A blocker comes last, so BLOCKED means everything else fits.
      * <p>
-     * Levels ({@link #LEVELS}): a row that adds a farmland or a marine life level does not fit a planet that has that
-     * level or a better one. Farmland: nor a planet whose type cannot have it ({@link Farmland#top}).
+     * Levels ({@link #LEVELS}): a row that adds a farmland, marine life or organics level does not fit a planet that has
+     * that level or a better one. Farmland: nor a planet whose type cannot have it ({@link Farmland#top}).
      *
      * @param suppressed   conditions that count as gone for the row's own condition (the menu); empty for a running project
      * @param farmlandBest the best farmland of the planet's type (planet_types.csv), before mild climate
@@ -165,12 +165,31 @@ public class ProjectRow {
         return null;
     }
 
-    /** Conditions in ordered levels, worst to best, by the name of their message line: farmland, marine life. */
+    /** Vanilla's organics deposit levels, worst to best. */
+    public static final List<String> ORGANICS = Collections.unmodifiableList(Arrays.asList("organics_trace", "organics_common", "organics_abundant", "organics_plentiful"));
+
+    /** Conditions in ordered levels, worst to best, by the name of their message line: farmland, marine life, organics. */
     static final Map<String, List<String>> LEVELS = new LinkedHashMap<>();
 
     static {
         LEVELS.put("Farmland", Arrays.asList(Farmland.POOR.condition(), Farmland.ADEQUATE.condition(), Farmland.RICH.condition(), Farmland.BOUNTIFUL.condition()));
         LEVELS.put("Marine life", FoodBuildings.MARINE);
+        LEVELS.put("Organics", ORGANICS);
+    }
+
+    /** The row turns a level into a better one of the same kind ({@link #LEVELS}): organics up is no extraction. */
+    public static boolean raises(String condition, String adds) {
+        for (List<String> levels : LEVELS.values()) {
+            int from = levels.indexOf(condition);
+            if (from >= 0) return levels.indexOf(adds) > from;
+        }
+        return false;
+    }
+
+    /** The index of the best condition of these levels that the planet has, -1 for none. */
+    static int rank(List<String> levels, Set<String> conditions) {
+        String b = best(levels, conditions);
+        return b == null ? -1 : levels.indexOf(b);
     }
 
     /** True for a condition of one of the {@link #LEVELS}: an end message gives it a level line, not a "removed" or "added" line. */

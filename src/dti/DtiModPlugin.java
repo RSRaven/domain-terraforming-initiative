@@ -18,12 +18,25 @@ public class DtiModPlugin extends BaseModPlugin {
     @Override
     public void onGameLoad(boolean newGame) {
         ProjectsIntel.ensure();
+        // Before the first build of this load can abort an old queued structure.
+        Planner.adopt(ProjectsIntel.get());
         PlanetIntel.ensureAll();
         Global.getSector().addTransientScript(new CaptiveSun());
+        Global.getSector().addTransientScript(new Planner.Daily());
+        Planner.forget();
+        if (!LunaSettings.hasSettingsListenerOfClass(Forget.class)) LunaSettings.addSettingsListener(new Forget());
         if (!Unlocks.aotd()) return;
         if (!LunaSettings.hasSettingsListenerOfClass(TabSync.class)) LunaSettings.addSettingsListener(new TabSync());
         // AoTD rebuilds its tab list in its own onGameLoad, so sync on the first frame, after every mod has loaded.
         Global.getSector().addTransientScript(new TabSync());
+    }
+
+    /** A DTI setting changes what the planner's search can use: the kept results go. */
+    static final class Forget implements LunaSettingsListener {
+        @Override
+        public void settingsChanged(String modId) {
+            if (DtiData.MOD_ID.equals(modId)) Planner.forget();
+        }
     }
 
     /**

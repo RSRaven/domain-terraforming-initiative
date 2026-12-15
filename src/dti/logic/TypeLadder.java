@@ -202,6 +202,28 @@ public final class TypeLadder {
 
     public static final String HABITABLE = "habitable", MILD_CLIMATE = "mild_climate";
 
+    /** The drying marker of the Hydrosphere Extractor: a step that uses it keeps the farmland, at most the new best level (from a sea: the marine life). */
+    public static final String DRIED = "dti_dried";
+
+    /**
+     * The farmland after this result on a planet of this type that has the conditions {@code now}
+     * ({@link Farmland#afterTypeChange}): the same for no new type or a type with no ladder row. A drying step (the
+     * ladder used {@link #DRIED}) keeps the farmland, at most the new type's best level; from a water world, the marine
+     * life becomes the farmland ({@link Farmland#fromMarine}).
+     */
+    public Farmland farmlandAfter(String type, Set<String> now, Result result, Env env) {
+        Farmland f = Farmland.present(result.conditions);
+        TypeRow row = row(result.type, env);
+        if (result.type.equals(type) || row == null) return f;
+        boolean dried = now.contains(DRIED) && !result.conditions.contains(DRIED);
+        if (dried && "ocean".equals(archetype(type, env))) {
+            int food = 0;
+            for (String c : FoodBuildings.MARINE) if (now.contains(c)) food = FoodBuildings.marineFood(c);
+            f = Farmland.fromMarine(food);
+        }
+        return Farmland.afterTypeChange(f, row.farmlandFloor, row.farmlandBest, result.conditions.contains(MILD_CLIMATE), dried);
+    }
+
     /**
      * Vanilla allows mild climate only with habitable (condition_gen_data.csv, requiresAll): when habitable goes, by a
      * ladder rule or by the extraction fallout ({@link Extraction#afterFallout}), mild climate goes too.

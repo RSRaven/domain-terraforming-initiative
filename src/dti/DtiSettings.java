@@ -2,6 +2,7 @@ package dti;
 
 import dti.logic.Area;
 import dti.logic.ProjectClock;
+import dti.logic.TechBonus;
 import lunalib.lunaSettings.LunaSettings;
 
 /** The DTI LunaLib settings (data/config/LunaSettings.csv). Read live, so a change applies at once. */
@@ -33,6 +34,7 @@ public final class DtiSettings {
         return v == null ? "keep" : v.trim().toLowerCase();
     }
 
+    /** The project rules: the settings, then the research bonus. */
     public static ProjectClock.Rules rules() {
         ProjectClock.Rules r = new ProjectClock.Rules();
         r.declineAfterDays = integer("dti_declineAfterDays", (int) r.declineAfterDays);
@@ -46,6 +48,7 @@ public final class DtiSettings {
         r.unrestStopped = integer("dti_unrestStopped", r.unrestStopped);
         r.unrestGoingBack = integer("dti_unrestGoingBack", r.unrestGoingBack);
         r.unrestRemoved = integer("dti_unrestRemoved", r.unrestRemoved);
+        TechBonus.apply(r, ResearchBonus::has);
         return r;
     }
 }

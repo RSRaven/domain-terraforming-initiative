@@ -14,7 +14,7 @@ import java.util.List;
 final class AotdResearch {
     private AotdResearch() {}
 
-    private static boolean warned, tabWarned, relockWarned, teachWarned;
+    private static boolean warned, bonusWarned, tabWarned, relockWarned, teachWarned;
 
     /** AoTD's workshop makes an item for a faction once this flag plus the item id is true in the faction's memory. */
     static final String KNOWS_ITEM = "$aotd";
@@ -54,7 +54,7 @@ final class AotdResearch {
         }
     }
 
-    /** Fails open: if AoTD changed and the call breaks, DTI treats the tech as researched, so nobody gets stuck. */
+    /** For unlocks. Fails open: if AoTD changed and the call breaks, DTI treats the tech as researched, so nobody gets stuck. */
     static boolean researched(String techId) {
         try {
             return AoTDMainResearchManager.getInstance().isResearchedForPlayer(techId);
@@ -64,6 +64,19 @@ final class AotdResearch {
                 Global.getLogger(AotdResearch.class).error("DTI: the AoTD research check failed; DTI techs count as researched", t);
             }
             return true;
+        }
+    }
+
+    /** For bonuses. Fails closed: if the call breaks, the tech gives no bonus, and the base numbers stay. */
+    static boolean researchedForBonus(String techId) {
+        try {
+            return AoTDMainResearchManager.getInstance().isResearchedForPlayer(techId);
+        } catch (Throwable t) {
+            if (!bonusWarned) {
+                bonusWarned = true;
+                Global.getLogger(AotdResearch.class).error("DTI: the AoTD research check failed; the DTI bonus techs give no bonus", t);
+            }
+            return false;
         }
     }
 

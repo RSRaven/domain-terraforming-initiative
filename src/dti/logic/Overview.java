@@ -4,12 +4,15 @@ import dti.logic.ProjectClock.State;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * The rows of the "DTI Projects" Intel entry: which rows a filter shows and in what
@@ -40,6 +43,8 @@ public final class Overview {
         public final float daysLeft;
         public String marketId, industryId, work, shortGoods;
         public int percent;
+        /** The structure is being built; its project starts when the build ends. */
+        public boolean building;
 
         public Row(String colony, String system, String structure, Area area, State state, float daysLeft) {
             this.colony = colony;
@@ -125,5 +130,81 @@ public final class Overview {
         else if (s == Sort.SYSTEM) out.sort(system.thenComparing(colony).thenComparing(end).thenComparing(structure));
         else out.sort(end.thenComparing(colony).thenComparing(structure));
         return out;
+    }
+
+    /** Each word of the query is in one of the texts, in any case; a hyphen splits words too. An empty query fits all. */
+    public static boolean matches(String query, Collection<String> texts) {
+        for (String word : query.toLowerCase(Locale.ROOT).split("[\\s,\\-]+")) {
+            if (word.isEmpty()) continue;
+            boolean found = false;
+            for (String t : texts) found |= t.toLowerCase(Locale.ROOT).contains(word);
+            if (!found) return false;
+        }
+        return true;
+    }
+
+    /** One click on a condition filter: off, then must have, then must not have, then off again. */
+    public static void cycle(String id, Set<String> have, Set<String> without) {
+        if (have.remove(id)) without.add(id);
+        else if (!without.remove(id)) have.add(id);
+    }
+
+    /** The order of the known planets. AFTER: by the hazard at the end of the goal's plan; only with a goal. */
+    public enum KnownSort { NEAR, HAZARD, STEPS, AFTER }
+
+    /** A known planet as the sort reads it: the distance and the hazard now; with a goal, the steps to it and the hazard after them. */
+    public static class Place {
+        public final float distance;
+        /** 1 for 100%. */
+        public final float hazard;
+        public int steps;
+        public float after;
+
+        public Place(float distance, float hazard) {
+            this.distance = distance;
+            this.hazard = hazard;
+        }
+    }
+
+    /**
+     * The known planets in the sort's order. With a goal, STEPS puts the fewest steps first, and AFTER the lowest hazard
+     * after the plan, then the fewest steps. HAZARD sorts by the hazard now; last, the nearest. Without a goal STEPS and
+     * AFTER are NEAR. NEAR and HAZARD need no search, so their first rows show before every planet is searched.
+     */
+    public static void sortKnown(List<? extends Place> places, KnownSort s, boolean goal) {
+        places.sort((a, b) -> {
+            if (goal && s == KnownSort.AFTER && Math.abs(a.after - b.after) > 1e-4f) return Float.compare(a.after, b.after);
+            if (goal && (s == KnownSort.AFTER || s == KnownSort.STEPS) && a.steps != b.steps) return a.steps - b.steps;
+            if (s == KnownSort.HAZARD && Math.abs(a.hazard - b.hazard) > 1e-4f) return Float.compare(a.hazard, b.hazard);
+            return Float.compare(a.distance, b.distance);
+        });
+    }
+
+    /** The first rows of a list in its order ({@link #firstRows}). waits: it stopped at an item not searched yet. */
+    public static final class Rows<T> {
+        public final List<T> rows = new ArrayList<>();
+        public boolean waits;
+    }
+
+    /**
+     * The items that fit, in order, up to n + 1 of them (one more than shown tells that more exist), and never past the
+     * first item that is not searched yet: the order holds while the searches go on.
+     */
+    public static <T> Rows<T> firstRows(List<T> ordered, int n, Predicate<T> searched, Predicate<T> fits) {
+        Rows<T> out = new Rows<>();
+        for (T t : ordered) {
+            if (out.rows.size() > n) return out;
+            if (!searched.test(t)) {
+                out.waits = true;
+                return out;
+            }
+            if (fits.test(t)) out.rows.add(t);
+        }
+        return out;
+    }
+
+    /** The planet has every condition of have and none of without. */
+    public static boolean fits(Collection<String> conditions, Set<String> have, Set<String> without) {
+        return conditions.containsAll(have) && Collections.disjoint(conditions, without);
     }
 }

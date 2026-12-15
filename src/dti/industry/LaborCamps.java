@@ -11,8 +11,10 @@ import com.fs.starfarer.api.util.Misc;
 import com.fs.starfarer.api.util.Pair;
 import dti.DtiData;
 import dti.DtiSettings;
+import dti.ResearchBonus;
 import dti.Terraform;
 import dti.logic.CampEffects;
+import dti.logic.TechBonus;
 
 import java.util.Map;
 
@@ -124,10 +126,10 @@ public class LaborCamps extends BaseIndustry implements MarketImmigrationModifie
 
     // ---- build menu: the same rules as the projects, and one way at a time ----
 
-    /** The build cost setting, as for the project buildings; once built, the price paid (the game saves it as the override). */
+    /** The build cost setting and the research bonus, as for the project buildings; once built, the price paid (the game saves it as the override). */
     @Override
     public float getBuildCost() {
-        return getBuildCostOverride() != null ? super.getBuildCost() : super.getBuildCost() * DtiSettings.number("dti_buildCostMult", 1f);
+        return getBuildCostOverride() != null ? super.getBuildCost() : TechBonus.buildCost(super.getBuildCost() * DtiSettings.number("dti_buildCostMult", 1f), ResearchBonus::has);
     }
 
     private boolean offered() {

@@ -2,23 +2,24 @@
 
 ![A barren world becomes a jungle world](forum/banner.jpg)
 
-A Starsector 0.98a mod. Terraforming is a megaproject: you build a Terraforming Control on a colony, then run long projects that change the world's conditions and, in the end, its planet type.
+A Starsector 0.98.5a mod. Terraforming is a megaproject: you plan a colony's changes in the DTI Planner, and it builds a Terraforming Control and then structures that run long projects. They change the world's conditions and, in the end, its planet type.
 
 **This is a test version.** It has every terraforming structure, but not the unlock quests yet. Please report bugs and ideas in the [issues](https://github.com/RSRaven/domain-terraforming-initiative/issues) or in the [forum thread](https://fractalsoftworks.com/forum/index.php?topic=36308.0).
 
 ## What it adds
 
-- **The Terraforming Control and 24 terraforming structures.** Each one works on one thing: toxic, dense, thin or no atmosphere; heat and cold; poor light and darkness; tectonic activity; extreme weather; pollution; an inimical biosphere; radiation. Others bring water with comets or take it away, improve the soil, seed marine life, or make a mild climate. When the conditions change enough, the planet changes its type.
-- **Reverse projects:** the Atmospheric Siphon, the Deep Core Extractor and the Volatiles Extractor take resources from a world, at a price.
+- **The DTI Planner** in the Intel screen (Terraforming tag, DTI Projects). Pick a colony and make its plan, a list of structures, or let a goal fill it: Lowest hazard, Farm world, Aquaculture world, Terran, or Custom, where you choose the conditions you want. DTI puts the structures in the build queue one at a time and pays for them from a terraforming fund that you fill. The plan shows its price, the upkeep and the time to the goal. Known planets shows what each surveyed planet can become, with a search and condition filters.
+- **The Terraforming Control and 26 terraforming structures.** Each one works on one thing: toxic, dense, thin or no atmosphere; heat and cold; poor light and darkness; tectonic activity; extreme weather; pollution; an inimical biosphere; radiation. Others bring water with comets or take it away, improve the soil, seed marine life, raise the organics through life, or make a mild climate. When the conditions change enough, the planet changes its type. The planner builds them: they are not in the build menu unless you turn on a setting.
+- **Reverse projects:** the Atmospheric Siphon, the Deep Core Extractor and the Volatiles Extractor take resources from a world, at a price. The planner builds them too.
 - **Colony Development:** Civic Integration, Labor Camps and the Purge Detachment work on the colony's people. Domed Cities (Sky Cities on a gas giant, Seafloor Cities on a water world), the City Agrav Grid and the Impact Defense Grid protect a colony from its hazards. Hydroponic Farms feed a colony that has no farmland.
-- **24 special items** that make projects faster or cheaper. They wear out.
+- **24 special items** that make projects faster or cheaper. They wear out. DTI can take them, and AI cores, from the colony's storage.
 - **Projects take goods.** A short supply stops a project, and a long one makes it lose progress.
-- **DTI Projects** in the Intel screen (Terraforming tag): every running project, by colony.
+- **DTI Projects** also lists every running project and build, by colony.
 - **Planet history:** each planet with a Terraforming Control gets an entry in the same tab, with DTI's events and their dates. When a world changes its type, the entry shows the old and the new planet side by side. It stays when you lose the colony, and you can delete it.
 - **Ecology events:** sometimes a long project gets an event with a choice, good or bad, and now and then a disaster. Crews that finished 3 projects of a structure know the work: fewer disasters, more good news, lower costs.
 - **Terraforming contracts:** your colonies are not the only worlds that need terraforming, and some people will pay for the work. Finding them is up to you.
 - **The Captive Sun** lights a dark world with a small star of its own.
-- **Settings** in LunaLib: switch terraforming or Colony Development off, turn single kinds of projects off, and change the numbers.
+- **Settings** in LunaLib: switch terraforming or Colony Development off, turn single kinds of projects off, show the terraforming structures in the build menu, take items and cores from storage, and change the numbers.
 
 ## Pictures
 
@@ -28,11 +29,11 @@ Every structure with its picture and its game text, by group: [the Terraforming 
 
 ## Requirements
 
-- Starsector 0.98a
+- Starsector 0.98.5a
 - [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0)
 
 Optional:
-- **Ashes of the Domain (Vaults of Knowledge):** the structures come with research, on their own tab with 28 techs. The AoTD workshop can make our items.
+- **Ashes of the Domain (Vaults of Knowledge):** the structures come with research, on their own tab with 36 techs in 6 eras, like AoTD's; 8 of them give small bonuses to the projects. The DTI Planner opens with the Eridani-Utopia Charter. The AoTD workshop can make our items.
 - **MagicLib:** four achievements, two of them hidden.
 - **Console Commands:** test commands `DTI_Unlock`, `DTI_Status`, `DTI_Progress`, `DTI_Short`, `DTI_Sun`, `DTI_Event` and `DTI_Contract`.
 
@@ -41,8 +42,12 @@ Tested with Nexerelin, AoTD, DIY Planets and TaSC.
 ## How to unlock the structures
 
 The unlock quests are not in the mod yet.
-- **With AoTD:** research the techs on the DTI tab.
+- **With AoTD:** research the techs on the DTI tab. The Eridani-Utopia Charter unlocks the Terraforming Control and the DTI Planner.
 - **Without AoTD:** every structure is unlocked from the start. The LunaLib setting **Unlock without quests** (DTI, General tab) does this, and it is on by default until the quests are in the mod.
+
+## How to start terraforming
+
+Open the Intel screen, the Terraforming tag, DTI Projects, then Your colonies. Click a colony, pick a goal or add the steps yourself, put money in the terraforming fund, and press Start plan. DTI builds the Terraforming Control first if the colony has none. The LunaLib setting **Terraforming in the build menu** (DTI, Terraforming tab) puts the structures in the build menu too, as before 0.5.0.
 
 ## Install
 
@@ -57,7 +62,6 @@ You cannot remove DTI from a save. Once you save a game with DTI on, that save n
 
 The plan by version, with no dates. It can change, mostly from what you report.
 
-- **0.5:** the DTI Planner in the Intel screen: pick a colony and a goal, and it queues the structures for you. It also shows what a planet you surveyed can become.
 - **0.5.5:** a terraforming black market, a shop for DTI items.
 - **0.6:** the hypershunt line, the planet creation line, and stations.
 - **0.7:** the quests: the unlock paths and some hidden content.
@@ -81,7 +85,7 @@ No extra training data was used.
 
 ## For modders
 
-The Java source is in `src/`. To build `jars/dti.jar`, compile it for Java 8 with the game's jars, LunaLib, AoTD Vaults of Knowledge and Console Commands on the classpath.
+The Java source is in `src/`. To build `jars/dti.jar`, compile it for Java 8 with the game's jars, LunaLib, AoTD Vaults of Knowledge, Console Commands and MagicLib on the classpath.
 
 ## License
 
