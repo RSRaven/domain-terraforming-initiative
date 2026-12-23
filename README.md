@@ -63,7 +63,7 @@ You cannot remove DTI from a save. Once you save a game with DTI on, that save n
 
 The plan by version, with no dates. It can change, mostly from what you report.
 
-- **0.5.6:** the DTI Planner in a big window of its own, with a new look.
+- **0.5.6:** a new look for the DTI Planner.
 - **0.6:** the hypershunt line, the planet creation line, and stations.
 - **0.7:** the quests: the unlock paths and some hidden content.
 - **0.8:** AI factions terraform their own worlds.
