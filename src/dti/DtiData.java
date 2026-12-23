@@ -3,6 +3,7 @@ package dti;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import dti.logic.Area;
+import dti.logic.BrokerTexts;
 import dti.logic.Cells;
 import dti.logic.Ecology;
 import dti.logic.Items;
@@ -78,6 +79,8 @@ public final class DtiData {
     private static final List<Ecology.Event> ecologyEvents = new ArrayList<>();
     /** contract_texts.csv: project id -> {blurb, option, problem}. */
     private static final Map<String, String[]> contractTexts = new HashMap<>();
+    /** broker_texts.csv: the texts of the terraforming brokers. */
+    private static BrokerTexts brokerTexts = new BrokerTexts(Collections.<String, String>emptyMap());
 
     public static void load() throws Exception {
         boolean aotd = Unlocks.aotd();
@@ -127,6 +130,9 @@ public final class DtiData {
         for (Map<String, String> r : rows("project", "contract_texts.csv")) {
             contractTexts.put(r.get("project"), new String[]{r.get("blurb"), r.get("option"), r.get("problem")});
         }
+        Map<String, String> broker = new HashMap<>();
+        for (Map<String, String> r : rows("id", "broker_texts.csv")) broker.put(r.get("id"), r.get("text"));
+        brokerTexts = new BrokerTexts(broker);
         changeable = Overview.changeable(projects.values(), suppressions.values());
         log.info("DTI: loaded " + structures.size() + " structures, " + projects.size() + " projects");
     }
@@ -188,6 +194,11 @@ public final class DtiData {
     /** The contract texts of a project: {blurb, option, problem}, with {person}, {market}, {condition}, {structure}, {aStructure}, {AStructure}; or null. */
     public static String[] contractText(String projectId) {
         return contractTexts.get(projectId);
+    }
+
+    /** The texts of the terraforming brokers (broker_texts.csv). */
+    public static BrokerTexts brokerTexts() {
+        return brokerTexts;
     }
 
     public static Ecology.Event ecologyEvent(String id) {

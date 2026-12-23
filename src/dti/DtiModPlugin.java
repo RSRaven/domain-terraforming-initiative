@@ -4,6 +4,7 @@ import com.fs.starfarer.api.BaseModPlugin;
 import com.fs.starfarer.api.EveryFrameScript;
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import dti.broker.Brokers;
 import dti.logic.Area;
 import lunalib.lunaSettings.LunaSettings;
 import lunalib.lunaSettings.LunaSettingsListener;
@@ -23,6 +24,9 @@ public class DtiModPlugin extends BaseModPlugin {
         PlanetIntel.ensureAll();
         Global.getSector().addTransientScript(new CaptiveSun());
         Global.getSector().addTransientScript(new Planner.Daily());
+        // A save from before 0.5.5 picks its broker worlds here.
+        Brokers.get();
+        Global.getSector().addTransientScript(new Brokers.Daily());
         Planner.forget();
         if (!LunaSettings.hasSettingsListenerOfClass(Forget.class)) LunaSettings.addSettingsListener(new Forget());
         if (!Unlocks.aotd()) return;

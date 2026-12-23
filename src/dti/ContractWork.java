@@ -7,6 +7,7 @@ import com.fs.starfarer.api.campaign.comm.CommMessageAPI.MessageClickAction;
 import com.fs.starfarer.api.impl.campaign.intel.BaseIntelPlugin;
 import com.fs.starfarer.api.impl.campaign.intel.MessageIntel;
 import com.fs.starfarer.api.util.Misc;
+import dti.broker.Brokers;
 import dti.logic.Support;
 import dti.logic.TypeLadder;
 
@@ -63,6 +64,9 @@ public class ContractWork implements EveryFrameScript {
         MarketAPI market = Global.getSector().getEconomy().getMarket(marketId);
         DtiData.Project p = DtiData.project(projectId);
         if (market == null || p == null || market.getPlanetEntity() == null) return;
+        // Standing with the brokers: a contract counts as its project.
+        DtiData.Structure s = DtiData.structure(p.structure);
+        Brokers.projectDone(s != null && "2".equals(s.tier));
         String oldType = market.getPlanetEntity().getTypeId();
         List<String> lines = new ArrayList<>();
         if (Terraform.removeCondition(market, p.condition)) lines.add(Terraform.conditionName(p.condition) + " removed");

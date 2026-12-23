@@ -47,18 +47,22 @@ public final class AutoFit {
         lines.add(Global.getSettings().getCommoditySpec(core).getName() + " went into " + i.getCurrentName());
     }
 
-    /** The project or a repeat-mode step of this structure starts: the best item of its family goes into its empty slot. */
+    /**
+     * The project or a repeat-mode step of this structure starts: the best item of its family goes into its empty slot,
+     * a copy bought from a broker before an unmarked one ({@link FromStorage#itemCopy}).
+     */
     public static void item(ProjectStructure ps) {
         MarketAPI market = ps.getMarket();
         if (!DtiSettings.on("dti_autoFitItems") || ps.getSpecialItem() != null || market == null || !market.isPlayerOwned()) return;
         DtiData.Structure s = DtiData.structure(ps.getId());
         final CargoAPI storage = Misc.getStorageCargo(market);
         if (s == null || storage == null) return;
-        String item = FromStorage.item(s.item, id -> storage.getQuantity(CargoAPI.CargoItemType.SPECIAL, new SpecialItemData(id, null)) >= 1f);
+        FromStorage.Pick item = FromStorage.itemCopy(s.item, (id, data) -> storage.getQuantity(CargoAPI.CargoItemType.SPECIAL, new SpecialItemData(id, data)) >= 1f);
         if (item == null) return;
-        storage.removeItems(CargoAPI.CargoItemType.SPECIAL, new SpecialItemData(item, null), 1f);
-        ps.setSpecialItem(new SpecialItemData(item, null));
+        SpecialItemData data = new SpecialItemData(item.id, item.data);
+        storage.removeItems(CargoAPI.CargoItemType.SPECIAL, data, 1f);
+        ps.setSpecialItem(data);
         ps.reapply();
-        Planner.note(market, "From storage", Global.getSettings().getSpecialItemSpec(item).getName() + " went into " + ps.getCurrentName());
+        Planner.note(market, "From storage", Global.getSettings().getSpecialItemSpec(item.id).getName() + " went into " + ps.getCurrentName());
     }
 }

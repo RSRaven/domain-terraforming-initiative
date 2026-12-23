@@ -22,6 +22,7 @@ import com.fs.starfarer.api.impl.campaign.ids.Industries;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
 import dti.*;
+import dti.broker.Brokers;
 import dti.logic.Area;
 import dti.logic.Cells;
 import dti.logic.Ecology;
@@ -426,6 +427,9 @@ public class ProjectStructure extends BaseIndustry {
         // The achievements: DTI only sets the keys, so it needs no MagicLib.
         if (area() == Area.TERRAFORMING && market.isPlayerOwned()) {
             for (String id : Firsts.earned(oldType, before, newType, Terraform.conditionIds(market))) Global.getSector().getMemoryWithoutUpdate().set("$" + id, true);
+            // Standing with the brokers: each project, each step of a repeat structure.
+            DtiData.Structure s = DtiData.structure(getId());
+            Brokers.projectDone(s != null && "2".equals(s.tier));
         }
         if (!newType.equals(oldType)) lines.add("Planet type: " + Terraform.typeName(oldType) + " -> " + Terraform.typeName(newType));
         lines.addAll(ProjectRow.levelLines(before, Terraform.conditionIds(market)));
@@ -482,7 +486,8 @@ public class ProjectStructure extends BaseIndustry {
     private void wear(List<String> lines) {
         String before = itemId(), after = Items.afterEnd(before, true);
         if (before == null || before.equals(after)) return;
-        setSpecialItem(after == null ? null : new SpecialItemData(after, null));
+        // The item keeps its data: a Pristine item bought from a broker wears to a Worn one that still carries the mark.
+        setSpecialItem(after == null ? null : new SpecialItemData(after, getSpecialItem().getData()));
         lines.add(after == null ? "The " + itemName(before) + " was used up" : "The " + itemName(before) + " wore down to a " + itemName(after));
     }
 

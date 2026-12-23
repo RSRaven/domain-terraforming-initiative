@@ -1,11 +1,19 @@
 package dti;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CargoAPI;
+import com.fs.starfarer.api.campaign.CargoStackAPI;
 import com.fs.starfarer.api.campaign.FactionAPI;
+import com.fs.starfarer.api.campaign.SpecialItemData;
+import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.campaign.econ.SubmarketAPI;
 import com.fs.starfarer.api.campaign.rules.MemoryAPI;
+import data.kaysaar.aotd.vok.Ids.AoTDSubmarkets;
 import data.kaysaar.aotd.vok.campaign.econ.listeners.AoTDResearchListener;
 import data.kaysaar.aotd.vok.scripts.research.AoTDMainResearchManager;
 import data.kaysaar.aotd.vok.scripts.research.models.ResearchOption;
+import dti.logic.BrokerRules;
+import dti.logic.Items;
 
 import java.util.Collection;
 import java.util.List;
@@ -14,7 +22,7 @@ import java.util.List;
 final class AotdResearch {
     private AotdResearch() {}
 
-    private static boolean warned, bonusWarned, tabWarned, relockWarned, teachWarned;
+    private static boolean warned, bonusWarned, tabWarned, relockWarned, teachWarned, markWarned;
 
     /** AoTD's workshop makes an item for a faction once this flag plus the item id is true in the faction's memory. */
     static final String KNOWS_ITEM = "$aotd";
@@ -109,6 +117,32 @@ final class AotdResearch {
             if (!teachWarned) {
                 teachWarned = true;
                 Global.getLogger(AotdResearch.class).error("DTI: could not teach the DTI items to the AoTD workshop; they still drop as loot", t);
+            }
+        }
+    }
+
+    /**
+     * AoTD's research counts and takes only items without data from the Research Facility storage of the player's
+     * colonies. Each day a DTI item bought from a broker there loses its mark, so the research can use it.
+     */
+    static void clearBrokerMarks() {
+        try {
+            for (MarketAPI m : AoTDMainResearchManager.getInstance().getManagerForPlayer().retrieveMarketsOfThatFaction()) {
+                SubmarketAPI sub = m.getSubmarket(AoTDSubmarkets.RESEARCH_FACILITY_MARKET);
+                CargoAPI cargo = sub == null ? null : sub.getCargo();
+                if (cargo == null) continue;
+                for (CargoStackAPI stack : cargo.getStacksCopy()) {
+                    SpecialItemData d = stack.getSpecialDataIfSpecial();
+                    if (d == null || Items.family(d.getId()) == null || !BrokerRules.marked(d.getData())) continue;
+                    float n = stack.getSize();
+                    cargo.removeItems(CargoAPI.CargoItemType.SPECIAL, d, n);
+                    cargo.addSpecial(new SpecialItemData(d.getId(), null), n);
+                }
+            }
+        } catch (Throwable t) {
+            if (!markWarned) {
+                markWarned = true;
+                Global.getLogger(AotdResearch.class).error("DTI: could not clear the broker mark in the AoTD research storage; AoTD research does not count those items", t);
             }
         }
     }

@@ -25,6 +25,7 @@
 		"dti_item_lithic_catalyst_worn",
 		"dti_item_lithic_catalyst_pristine"
 	],
+	"ruleCommandPackages":["dti.rules"],
 	"graphics":{
 		"ui_icons_tech_tree":{
 			"dti_charter":"graphics/dti/tech/dti_charter.png",

@@ -21,3 +21,22 @@ Call $dtiContract_ref finishIfDone
 FireAll PopulateOptions",,,
 dtiContractDeliveredPart,DtiContractDeliveredText,!$dtiContract_allDelivered,,"""Thank you. We still need $dtiContract_remaining.""",,
 dtiContractDeliveredAll,DtiContractDeliveredText,$dtiContract_allDelivered,,"""That is all of it. Here is your payment. Our crews start the work today.""",,
+dtiBrokerRumorBlurbBar,dtiBrokerRumor_blurbBar,,,$dtiBrokerRumor_blurb,,The rumor of a terraforming broker; the texts: data/config/dti/broker_texts.csv
+dtiBrokerRumorOptionBar,dtiBrokerRumor_optionBar,,,,dtiBrokerRumor_startBar:$dtiBrokerRumor_option,
+dtiBrokerRumorTalk,DialogOptionSelected,$option == dtiBrokerRumor_startBar,"$missionId = dtiBrokerRumor
+Call $dtiBrokerRumor_ref talk",,,
+dtiBrokerRumorAsk,DialogOptionSelected,$option == dtiBrokerRumor_ask,Call $dtiBrokerRumor_ref ask,,,
+dtiBrokerRumorLeave,DialogOptionSelected,$option == dtiBrokerRumor_leave,"Call $dtiBrokerRumor_ref leave
+BarCMD returnFromEvent false",,,
+dtiBrokerLookOption,PopulateOptions,"$hasMarket
+$menuState == main
+DtiBroker canLook",,,20:dtiBroker_look:$dtiBroker_lookText,The terraforming broker in the market dialog: dti.rules.DtiBroker
+dtiBrokerVisitOption,PopulateOptions,"$hasMarket
+$menuState == main
+DtiBroker canVisit",,,20:dtiBroker_visit:$dtiBroker_visitText,
+dtiBrokerLookSel,DialogOptionSelected,$option == dtiBroker_look,DtiBroker look,,,
+dtiBrokerPaySel,DialogOptionSelected,$option == dtiBroker_pay,DtiBroker pay,,,
+dtiBrokerLeaveSel,DialogOptionSelected,$option == dtiBroker_leave,DtiBroker leave,,,
+dtiBrokerBackSel,DialogOptionSelected,$option == dtiBroker_back,DtiBroker back,,,
+dtiBrokerVisitSel,DialogOptionSelected,$option == dtiBroker_visit,DtiBroker visit,,,
+dtiBrokerStockSel,DialogOptionSelected,$option == dtiBroker_stock,DtiBroker stock,,,

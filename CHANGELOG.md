@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.5
+
+- **The terraforming black market:** a few brokers in the sector trade DTI items for credits, off the market lists. They sell items, buy yours, and swap one item for another of the same tier for a fee. Your terraforming work and the items you sell them raise your standing with all of them, and a higher standing means more stock. Finding them is up to you.
+- An item you get from a broker says so in its tooltip. It works like any other, but it gives no standing when you sell it back.
+- A new LunaLib setting, **Terraforming brokers** (Terraforming tab, on by default), turns the access to the brokers off.
+- You can add 0.5.5 to a save from before it: your standing starts at 0.
+- A console command for tests: `dti_blackmarket`.
+
 ## 0.5.0
 
 - **The DTI Planner** is now how you terraform. DTI Projects, in the Terraforming tab of the Intel screen, has three pages: Projects, Your colonies and Known planets. The planner pages show once the Terraforming Control is unlocked (with AoTD: the Eridani-Utopia Charter researched) and terraforming is on.

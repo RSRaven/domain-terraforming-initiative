@@ -18,8 +18,9 @@ A Starsector 0.98.5a mod. Terraforming is a megaproject: you plan a colony's cha
 - **Planet history:** each planet with a Terraforming Control gets an entry in the same tab, with DTI's events and their dates. When a world changes its type, the entry shows the old and the new planet side by side. It stays when you lose the colony, and you can delete it.
 - **Ecology events:** sometimes a long project gets an event with a choice, good or bad, and now and then a disaster. Crews that finished 3 projects of a structure know the work: fewer disasters, more good news, lower costs.
 - **Terraforming contracts:** your colonies are not the only worlds that need terraforming, and some people will pay for the work. Finding them is up to you.
+- **The terraforming black market:** a few brokers in the sector sell, buy and swap DTI items for credits. The better your standing with them, the more they have to sell. Finding them is up to you.
 - **The Captive Sun** lights a dark world with a small star of its own.
-- **Settings** in LunaLib: switch terraforming or Colony Development off, turn single kinds of projects off, show the terraforming structures in the build menu, take items and cores from storage, and change the numbers.
+- **Settings** in LunaLib: switch terraforming or Colony Development off, turn single kinds of projects off, show the terraforming structures in the build menu, take items and cores from storage, turn the brokers off, and change the numbers.
 
 ## Pictures
 
@@ -35,7 +36,7 @@ Every structure with its picture and its game text, by group: [the Terraforming 
 Optional:
 - **Ashes of the Domain (Vaults of Knowledge):** the structures come with research, on their own tab with 36 techs in 6 eras, like AoTD's; 8 of them give small bonuses to the projects. The DTI Planner opens with the Eridani-Utopia Charter. The AoTD workshop can make our items.
 - **MagicLib:** four achievements, two of them hidden.
-- **Console Commands:** test commands `DTI_Unlock`, `DTI_Status`, `DTI_Progress`, `DTI_Short`, `DTI_Sun`, `DTI_Event` and `DTI_Contract`.
+- **Console Commands:** test commands `DTI_Unlock`, `DTI_Status`, `DTI_Progress`, `DTI_Short`, `DTI_Sun`, `DTI_Event`, `DTI_Contract` and `DTI_BlackMarket`.
 
 Tested with Nexerelin, AoTD, DIY Planets and TaSC.
 
@@ -62,7 +63,7 @@ You cannot remove DTI from a save. Once you save a game with DTI on, that save n
 
 The plan by version, with no dates. It can change, mostly from what you report.
 
-- **0.5.5:** a terraforming black market, a shop for DTI items.
+- **0.5.6:** the DTI Planner in a big window of its own, with a new look.
 - **0.6:** the hypershunt line, the planet creation line, and stations.
 - **0.7:** the quests: the unlock paths and some hidden content.
 - **0.8:** AI factions terraform their own worlds.

@@ -9,6 +9,7 @@ import com.fs.starfarer.api.impl.campaign.econ.impl.BaseInstallableItemEffect;
 import com.fs.starfarer.api.impl.campaign.econ.impl.ItemEffectsRepo;
 import com.fs.starfarer.api.ui.TooltipMakerAPI;
 import com.fs.starfarer.api.util.Misc;
+import dti.logic.BrokerRules;
 import dti.logic.Cells;
 import dti.logic.Items;
 
@@ -56,6 +57,13 @@ public class ItemEffect extends BaseInstallableItemEffect {
         text.addPara(Items.pristine(id) ? "It wears to Worn when the project ends, or when a step ends in a building that works in steps."
                 : "It is used up when the project ends, or when a step ends in a building that works in steps.", 3f);
         text.addPara("It comes back as it was if the project ends with nothing changed, or if you remove the building.", 3f);
+        // In the cargo tooltip the game hands over an item without its data: DtiItemPlugin adds the line there.
+        if (mode != InstallableItemDescriptionMode.CARGO_TOOLTIP && BrokerRules.marked(data.getData())) text.addPara(markLine(), Misc.getGrayColor(), 3f);
+    }
+
+    /** The line on an item bought from a broker. */
+    static String markLine() {
+        return DtiData.brokerTexts().text("item_mark");
     }
 
     /** What the item does, with a %s for its share: a Worn item gives speed only, a Pristine one its second effect too. */

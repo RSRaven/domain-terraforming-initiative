@@ -1,0 +1,161 @@
+id,text
+level_1,Stranger
+level_2,Known
+level_3,Regular
+level_4,Reliable
+level_5,Trusted
+tier_worn,Worn
+tier_pristine,Pristine
+leave,Leave
+rumor1_bar,"A {person} with faded survey tattoos on both hands sits alone, turning an empty glass."
+rumor1_option,Sit down with the tattooed {person}
+rumor1_talk,"“You’re the one who terraforms, aren’t you? Word gets around.” The {person} leans closer. “There is a broker on {world}, in the {system} system. Old terraforming gear, survey data, things from Domain stores that never made it to a market list. You don’t just walk in. The broker picks the buyers, and your work might be enough.”"
+rumor1_ask,Ask why {heOrShe} tells you this
+rumor1_reply,"“I worked on a terraforming crew, long ago. Nobody does that work now, except you. Someone should get some use out of what is left.”"
+rumor2_bar,A {person} in a smuggler’s long coat counts credit chits and watches the door.
+rumor2_option,Talk to the {person} in the long coat
+rumor2_talk,"“Captain. You’re the one with the planet business. I have a tip, and this one is free.” {HeOrShe} slides a data chip across the table. “{world}, {system} system. Someone there trades in Domain-era terraforming parts. Not on any list, and not for every buyer. Don’t say who sent you.”"
+rumor2_ask,Ask why the tip is free
+rumor2_reply,"“A buyer like you makes that broker rich, and that broker owes me. Everyone wins.”"
+rumor3_bar,A {person} in a trade authority uniform reads cargo manifests over a cold drink.
+rumor3_option,Talk to the trade official
+rumor3_talk,"“You’re the captain with the terraforming project. It is in your colony reports, and I read every report that comes through this port. Nobody has filed one of those since the Collapse.” The official lowers the manifest. “Last month, sealed crates with old Domain markings cleared customs here as ‘farm parts’. They went to {world}, in the {system} system, to someone who does not trade on the open market. I think you would want to know who.”"
+rumor3_ask,Ask what was in the crates
+rumor3_reply,“The scanner said farm parts. Farm parts do not need radiation shielding. Ask on {world}. Quietly.”
+rumor4_bar,A {person} with a cane sits by the window and watches the ships come in.
+rumor4_option,Join the {person} with the cane
+rumor4_talk,"“I know your name. You brought a planet back, the old way.” {HeOrShe} taps the cane on the floor. “The old way needs old tools, and some still exist. A broker on {world}, in the {system} system, keeps them for buyers who are worth the trouble. I was one, once.”"
+rumor4_ask,Ask what {heOrShe} bought
+rumor4_reply,"“A seed vault, for a garden that never grew. Buy something that will.”"
+intel_rumor_title,Rumor: a broker on {world}
+intel_system,{system} system
+intel_rumor_text,"In a bar on {barWorld}, a {person} told you of a broker on {world}, in the {system} system. The broker trades in old terraforming items and survey data, off the market lists, and deals only with chosen buyers."
+intel_rumor_moved,"Word is that the broker left {oldWorld} when it was destroyed, and now trades on {world}."
+intel_unlocked_title,Terraforming broker: {world}
+intel_unlocked_text,"{broker} sells old terraforming stock from a back room behind the docks of {world}, in the {system} system. Your name is on the list, so you need not hide when you dock there."
+intel_new_stock,New stock on {date}.
+intel_unlocked_moved,{broker} left {oldWorld} when it was destroyed.
+visit_look,Look for the terraforming broker
+visit_first,"You ask around the docks, quietly. After an hour, a dock hand leads you down a service corridor to an unmarked door. Behind it, old crates stand in rows. Some still carry the Eridani-Utopia logo. A {person} sits at a table under a single lamp."
+visit_first_offer,"“I know who you are. You made a dead world live again, and that is the only kind of buyer I want.” {HeOrShe} taps the table. “The trade has a price. 100,000 credits, once, and you are on my list. After that, you need not hide when you dock here.”"
+visit_again,"The dock hand knows the way now. The {person} at the table looks up. “Back already? The price is the same: 100,000 credits.”"
+visit_pay,"Pay 100,000 credits"
+visit_pay_short,You do not have enough credits.
+visit_leave_reply,“Come back when you are ready. I am not going anywhere.”
+visit_paid,"{HeOrShe} counts the credits twice, then puts the chit away. “Welcome to the trade. My name is {broker}. Let me show you what I have.”"
+visit_see_stock,See the stock
+visit_broker,Visit the terraforming broker
+visit_sealed,"Station security has sealed the service corridor since your attack. Armed guards stand at every door behind the docks, and nobody gets through. You cannot reach {broker} for now."
+window_title,Terraforming Broker
+window_place,"{world}, {system} system"
+window_credits,Credits {credits}
+broker_post,Terraforming broker
+standing_heading,Standing with the brokers
+standing_level,Level {n} · {level}
+standing_points,{points} / {next} points
+standing_points_top,{points} points · highest level
+standing_next,Next level: more stock on each world.
+standing_top,You see the full stock on each world.
+standing_pending,Your new level shows here at the restock.
+standing_restock,New stock here in {days} days.
+standing_restock_one,New stock here in 1 day.
+standing_swap,A swap gives no points.
+standing_tip,Your standing with the brokers grows with your terraforming work and with what you sell them.
+standing_tip_projects,"A finished terraforming project: 1 point. A great structure gives 2: an Array, the Atmospheric Forge, the Captive Sun, the Gaian Soil Engine, the Ocean Seeding Fleet or the Lobster Hatchery. Each step of a structure that works in steps counts."
+standing_tip_contracts,A finished contract counts as its project.
+standing_tip_sales,A Worn item sold to a broker: 1 point. A Pristine item: 3 points. None for an item bought from a broker.
+standing_tip_never_lost,Points are never lost. A new level shows at each world’s next restock.
+standing_tip_levels,"Levels: 1 Stranger (0), 2 Known (8), 3 Regular (20), 4 Reliable (35), 5 Trusted (55)."
+stock_worn_heading,Worn items
+stock_worn_line,{n} items in this stock. An item you sell here stays on the table until the restock.
+stock_worn_line_one,1 item in this stock. An item you sell here stays on the table until the restock.
+stock_pristine_heading,Pristine items
+stock_pristine_line,"Rare stock, for trusted buyers."
+stock_pristine_none,No Pristine item at your standing.
+card_locked,Locked
+card_locked_text,"Level 5, Trusted, opens the Pristine stock."
+card_left,{tier} · {n} left
+card_sold_by_you,{tier} · sold by you
+card_left_sold_by_you,{tier} · {n} left · sold by you
+card_sold,Sold
+card_swapping,Swapping
+card_effect_worn,+25% project speed
+card_effect_yield,"+50% project speed, 50% more yield"
+card_effect_goods,"+50% project speed, 50% fewer goods"
+card_fits,Fits: {structures}
+card_buy,Buy
+card_swap,Swap
+card_buy_short,You do not have enough credits.
+card_swap_none,You carry no {tier} DTI item to give.
+card_cancel_swap,Cancel swap
+cargo_heading,Your DTI items
+cargo_line,"In your fleet’s cargo. A sale gives standing points, except for items bought from a broker."
+cargo_sell_for,Sell for {price}
+cargo_point,+1 point
+cargo_points,+{n} points
+cargo_marked,Bought from a broker · no points
+cargo_minus,-
+cargo_plus,+
+cargo_sell,Sell
+sell_tip,{items} for {total} and {points}.
+sell_items_one,1 item
+sell_items,{n} items
+sell_points_one,1 standing point
+sell_points,{n} standing points
+sell_points_none,no standing points
+cargo_empty,You carry no DTI items. Items in colony storage stay there.
+cargo_footer,Items you sell here join this broker’s stock until the restock.
+swap_stock_line,Swap for the {item}. Pick an item to give on the right.
+swap_heading,Pick an item to give
+swap_line,Only {tier} items: a swap keeps the tier.
+swap_in_cargo,{n} in cargo
+swap_in_cargo_marked,{n} in cargo · bought from a broker
+swap_other_tier,Not the same tier
+swap_same_item,The same item
+swap_give,Give this
+swap_selected,Selected
+swap_bar,You give {give} · You get {get} · Fee {fee}
+swap_confirm,Confirm swap
+swap_cancel,Cancel
+swap_fee_short,You do not have enough credits for the fee.
+swap_bar_line,The item you get is marked as bought from a broker. The item you give joins this broker’s stock until the restock.
+greet_first,"“Everything on my table came out of old Domain stores, one way or another. I do not ask where your items came from, and you do not ask where mine did.”"
+greet_level5,"“You are one of very few now. This one came out of a sealed vault, as it left the factory.”"
+greet_new_level,“Word of your work gets around. I set more aside for you this time.”
+greet_empty,“You took everything. Come back after the restock.”
+greet_restock,“Back again. New crates came in. Take a look.”
+greet_other_1,“Prices are what they are. Nobody else has these.”
+greet_other_2,"“You buy, you sell, nobody asks. That is how this works.”"
+greet_other_3,“Someone out there still makes planets live. Good for business.”
+greet_swap,"“A trade, then. Same grade for same grade, and I keep a cut for my trouble.”"
+reply_buy_worn,“It is yours. Treat it better than the last owner did.”
+reply_buy_pristine,“Handle it with care. There are not many left.”
+reply_sale,“I will find a buyer. Someone always needs one.”
+reply_sale_marked,"“Mine, back again? Fine. Same price as anyone.”"
+reply_swap,“Fair trade. Pleasure.”
+msg_level_title,Standing with the brokers: {level}
+msg_level_2,The brokers now know your face.
+msg_level_3,The brokers now count you as a regular.
+msg_level_4,The brokers now count on you.
+msg_level_more,The brokers show you more from their next restock.
+msg_level_5,The brokers now trust you.
+msg_level_5_more,They keep their rarest stock for you from their next restock.
+msg_moved_title,Coded message from {broker}
+msg_moved,"“{oldWorld} is gone. Find me on {world}, {system} system. Same terms.”"
+msg_moved_rumor_title,Rumor: the broker left {oldWorld}
+msg_moved_rumor,"Word is that the broker now trades on {world}, in the {system} system."
+item_mark,Bought from a terraforming broker.
+console_list,"{world} ({system}, {kind}): {state}; restock in {days} days"
+console_pirate,pirate
+console_free_port,free port
+console_not_heard,not heard
+console_heard,heard
+console_unlocked,unlocked
+console_standing,"Standing with the brokers: {points} points, level {n}, {level}."
+console_rumor,Rumor heard: {world}.
+console_rumor_none,You know every broker already.
+console_unlock,Broker unlocked: {world}.
+console_unlock_none,No known broker to unlock.
+console_restock,Restocked: {n} brokers.
+console_points,"Standing with the brokers: {points} points, level {n}. A new level shows at each world’s next restock."
+console_off,The terraforming brokers are off in the LunaLib settings.

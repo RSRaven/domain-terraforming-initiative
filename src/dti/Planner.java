@@ -740,7 +740,10 @@ public final class Planner {
 
     // ---- each day ----
 
-    /** Runs the plans once a day, then fills empty core slots from storage ({@link AutoFit#cores}). */
+    /**
+     * Runs the plans once a day, then fills empty core slots from storage ({@link AutoFit#cores}); with AoTD, clears the
+     * broker mark in the AoTD research storage ({@link AotdResearch#clearBrokerMarks}).
+     */
     public static final class Daily implements EveryFrameScript {
         private float days;
 
@@ -763,6 +766,7 @@ public final class Planner {
             if (intel != null) run(intel);
             // Apart from run: the cores come with terraforming off too.
             AutoFit.cores();
+            if (Unlocks.aotd()) AotdResearch.clearBrokerMarks();
         }
     }
 
