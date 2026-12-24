@@ -21,6 +21,7 @@ public class DtiModPlugin extends BaseModPlugin {
         ProjectsIntel.ensure();
         // Before the first build of this load can abort an old queued structure.
         Planner.adopt(ProjectsIntel.get());
+        Planner.endFinished(ProjectsIntel.get());
         PlanetIntel.ensureAll();
         Global.getSector().addTransientScript(new CaptiveSun());
         Global.getSector().addTransientScript(new Planner.Daily());

@@ -8,7 +8,7 @@ A Starsector 0.98.5a mod. Terraforming is a megaproject: you plan a colony's cha
 
 ## What it adds
 
-- **The DTI Planner** in the Intel screen (Terraforming tag, DTI Projects). Pick a colony and make its plan, a list of structures, or let a goal fill it: Lowest hazard, Farm world, Aquaculture world, Terran, or Custom, where you choose the conditions you want. DTI puts the structures in the build queue one at a time and pays for them from a terraforming fund that you fill. The plan shows its price, the upkeep and the time to the goal. Known planets shows what each surveyed planet can become, with a search and condition filters.
+- **The DTI Planner** in the Intel screen (Terraforming tag, DTI Projects). Pick a colony and make its plan, a list of structures, or let a goal fill it: Lowest hazard, Farm world, Aquaculture world, Terran, or Custom, where you choose the conditions you want. The planner shows which structures fit next, and why the others do not. DTI puts the structures in the build queue one at a time and pays for them from a terraforming fund that you fill. The plan shows its price, the upkeep and the time to the goal. Known planets shows what each surveyed planet can become, with a search and condition filters.
 - **The Terraforming Control and 26 terraforming structures.** Each one works on one thing: toxic, dense, thin or no atmosphere; heat and cold; poor light and darkness; tectonic activity; extreme weather; pollution; an inimical biosphere; radiation. Others bring water with comets or take it away, improve the soil, seed marine life, raise the organics through life, or make a mild climate. When the conditions change enough, the planet changes its type. The planner builds them: they are not in the build menu unless you turn on a setting.
 - **Reverse projects:** the Atmospheric Siphon, the Deep Core Extractor and the Volatiles Extractor take resources from a world, at a price. The planner builds them too.
 - **Colony Development:** Civic Integration, Labor Camps and the Purge Detachment work on the colony's people. Domed Cities (Sky Cities on a gas giant, Seafloor Cities on a water world), the City Agrav Grid and the Impact Defense Grid protect a colony from its hazards. Hydroponic Farms feed a colony that has no farmland.
@@ -63,7 +63,6 @@ You cannot remove DTI from a save. Once you save a game with DTI on, that save n
 
 The plan by version, with no dates. It can change, mostly from what you report.
 
-- **0.5.6:** a new look for the DTI Planner.
 - **0.6:** the hypershunt line, the planet creation line, and stations.
 - **0.7:** the quests: the unlock paths and some hidden content.
 - **0.8:** AI factions terraform their own worlds.
@@ -79,8 +78,8 @@ Inspired by **DIY Planets** (kentington, now the community edition) and **Terraf
 ## AI use
 
 - Art (building pictures, item icons, tech icons, and condition icons): Gemini Flash in the Gemini web app, Gemini 3.5 Flash.
-- Texts: Claude Opus 5.5, as a text helper that helped proofread and fix issues in the texts.
-- Code: Claude Opus 5.5, as a code helper that helped write most of the code and configs.
+- Texts: Claude Opus 5.5 and 5.6, as a text helper that helped proofread and fix issues in the texts.
+- Code: Claude Opus 5.5 and 5.6, as a code helper that helped write most of the code and configs.
 
 No extra training data was used.
 

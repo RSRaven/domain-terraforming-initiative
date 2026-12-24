@@ -8,7 +8,6 @@ import com.fs.starfarer.api.campaign.CustomUIPanelPlugin;
 import com.fs.starfarer.api.campaign.CustomVisualDialogDelegate;
 import com.fs.starfarer.api.campaign.SpecialItemData;
 import com.fs.starfarer.api.campaign.SpecialItemSpecAPI;
-import com.fs.starfarer.api.graphics.SpriteAPI;
 import com.fs.starfarer.api.ui.Alignment;
 import com.fs.starfarer.api.ui.BaseTooltipCreator;
 import com.fs.starfarer.api.ui.ButtonAPI;
@@ -26,8 +25,8 @@ import dti.logic.BrokerTrade;
 import dti.logic.BrokerWindow;
 import dti.logic.Cells;
 import dti.logic.Items;
+import dti.ui.Ui;
 import org.lwjgl.input.Keyboard;
-import org.lwjgl.opengl.GL11;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -38,6 +37,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import static dti.ui.Ui.*;
+
 /**
  * The broker window: one big panel over the market dialog. Top: the title, the world, the credits and Leave; then the
  * broker with the spoken line, the standing box and the portrait; left the stock by tier as cards, right the DTI
@@ -46,17 +47,9 @@ import java.util.Map;
  * A button press is kept until the next frame of the dialog, which runs the trade and draws the panel again.
  */
 final class BrokerPanel extends BaseCustomUIPanelPlugin {
-    private static final Color BG = new Color(0x05090d), GRID = new Color(70, 160, 175, 13), BOX = new Color(0x07121a),
-            FRAME = new Color(0x1d4d55), CARD = new Color(0x0a1820), CARD_FRAME = new Color(0x1f5560),
-            ICON_BG = new Color(0x061015), ICON_FRAME = new Color(0x12323a), LOCKED_BG = new Color(0x081319),
-            LOCKED_FRAME = new Color(0x2a4a52), CYAN = new Color(0x5fd6e4), WHITE = new Color(0xe8f6f8),
-            MUTED = new Color(0x7fa9b1), SOFT = new Color(0x9fbcc3), ORANGE = new Color(0xf0883e),
-            SOLD_BY_YOU = new Color(0xe6c84a), GOLD_FRAME = new Color(0x6b5a1e), GREEN = new Color(0x7ed957),
-            BAR = new Color(0x46b7c6), BAR_TRACK = new Color(0x123038), SWAP_BG = new Color(0x16130a),
-            DIM = new Color(0, 0, 0, 140), OFF_BG = new Color(0x0b161c), OFF_FRAME = new Color(0x1a2d34), OFF_TEXT = new Color(0x5a7078);
-    private static final float PAD = 14f, GAP = 12f, TOP_H = 52f, MID_H = 150f, BUTTON_H = 26f, COLUMNS = 5f;
-    /** The game draws what a UI element holds this far right of the element's left edge; a scroller cuts what runs over its right edge. */
-    private static final float INSET = 5f;
+    private static final Color LOCKED_BG = new Color(0x081319), LOCKED_FRAME = new Color(0x2a4a52), SOLD_BY_YOU = new Color(0xe6c84a),
+            GOLD_FRAME = new Color(0x6b5a1e), SWAP_BG = new Color(0x16130a);
+    private static final float PAD = 14f, GAP = 12f, TOP_H = 52f, MID_H = 150f, COLUMNS = 5f;
 
     private final BrokerWorld w;
     private final BrokerWindow m;
@@ -337,142 +330,10 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
     @Override
     public void renderBelow(float alphaMult) {
         if (p == null) return;
-        float x = p.getX(), y = p.getY(), wd = p.getWidth(), h = p.getHeight();
-        gl();
-        Misc.renderQuad(x, y, wd, h, BG, alphaMult);
-        for (float gx = x + 24f; gx < x + wd; gx += 24f) Misc.renderQuad(gx, y, 1f, h, GRID, alphaMult);
-        for (float gy = y + 24f; gy < y + h; gy += 24f) Misc.renderQuad(x, gy, wd, 1f, GRID, alphaMult);
-        frame(x, y, wd, h, FRAME, alphaMult);
-    }
-
-    private static void gl() {
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-    }
-
-    private static void frame(float x, float y, float wd, float h, Color c, float alphaMult) {
-        Misc.renderQuad(x, y, wd, 1f, c, alphaMult);
-        Misc.renderQuad(x, y + h - 1f, wd, 1f, c, alphaMult);
-        Misc.renderQuad(x, y, 1f, h, c, alphaMult);
-        Misc.renderQuad(x + wd - 1f, y, 1f, h, c, alphaMult);
-    }
-
-    /** A box: its fill and a 1 px frame below the contents; dim lays a dark veil over them. It passes button presses on. */
-    private final class Box extends BaseCustomUIPanelPlugin {
-        private final Color fill, edge;
-        private final boolean dim;
-        private PositionAPI bp;
-
-        Box(Color fill, Color edge, boolean dim) {
-            this.fill = fill;
-            this.edge = edge;
-            this.dim = dim;
-        }
-
-        @Override
-        public void positionChanged(PositionAPI position) {
-            bp = position;
-        }
-
-        @Override
-        public void renderBelow(float alphaMult) {
-            if (bp == null) return;
-            gl();
-            if (fill != null) Misc.renderQuad(bp.getX(), bp.getY(), bp.getWidth(), bp.getHeight(), fill, alphaMult);
-            if (edge != null) frame(bp.getX(), bp.getY(), bp.getWidth(), bp.getHeight(), edge, alphaMult);
-        }
-
-        @Override
-        public void render(float alphaMult) {
-            if (bp == null || !dim) return;
-            gl();
-            Misc.renderQuad(bp.getX(), bp.getY(), bp.getWidth(), bp.getHeight(), DIM, alphaMult);
-        }
-
-        @Override
-        public void buttonPressed(Object buttonId) {
-            BrokerPanel.this.buttonPressed(buttonId);
-        }
-    }
-
-    /** The back of a button that is off. */
-    private static final class Off extends BaseCustomUIPanelPlugin {
-        private PositionAPI op;
-
-        @Override
-        public void positionChanged(PositionAPI position) {
-            op = position;
-        }
-
-        @Override
-        public void renderBelow(float alphaMult) {
-            if (op == null) return;
-            gl();
-            Misc.renderQuad(op.getX(), op.getY(), op.getWidth(), op.getHeight(), OFF_BG, alphaMult);
-            frame(op.getX(), op.getY(), op.getWidth(), op.getHeight(), OFF_FRAME, alphaMult);
-        }
-    }
-
-    /** A picture at the panel's size less a pad, on a dark back with a frame. */
-    private static final class Pic extends BaseCustomUIPanelPlugin {
-        private final SpriteAPI sprite;
-        private final float pad, alpha;
-        private final Color tint, back, edge;
-        private PositionAPI pp;
-
-        Pic(String sprite, float pad, Color tint, float alpha, Color back, Color edge) {
-            this.sprite = sprite == null ? null : Global.getSettings().getSprite(sprite);
-            this.pad = pad;
-            this.tint = tint;
-            this.alpha = alpha;
-            this.back = back;
-            this.edge = edge;
-        }
-
-        @Override
-        public void positionChanged(PositionAPI position) {
-            pp = position;
-        }
-
-        @Override
-        public void render(float alphaMult) {
-            if (pp == null) return;
-            float x = pp.getX(), y = pp.getY(), wd = pp.getWidth(), h = pp.getHeight();
-            if (back != null || edge != null) gl();
-            if (back != null) Misc.renderQuad(x, y, wd, h, back, alphaMult);
-            if (edge != null) frame(x, y, wd, h, edge, alphaMult);
-            if (sprite == null) return;
-            float size = Math.min(wd, h) - 2f * pad;
-            sprite.setColor(tint);
-            sprite.setAlphaMult(alphaMult * alpha);
-            sprite.setSize(size, size);
-            sprite.renderAtCenter(x + wd / 2f, y + h / 2f);
-        }
-    }
-
-    /** The thin bar to the next level. */
-    private static final class Bar extends BaseCustomUIPanelPlugin {
-        private final float done;
-        private PositionAPI bp;
-
-        Bar(float done) {
-            this.done = done;
-        }
-
-        @Override
-        public void positionChanged(PositionAPI position) {
-            bp = position;
-        }
-
-        @Override
-        public void renderBelow(float alphaMult) {
-            if (bp == null) return;
-            gl();
-            Misc.renderQuad(bp.getX(), bp.getY(), bp.getWidth(), bp.getHeight(), BAR_TRACK, alphaMult);
-            Misc.renderQuad(bp.getX(), bp.getY(), bp.getWidth() * done, bp.getHeight(), BAR, alphaMult);
-            frame(bp.getX(), bp.getY(), bp.getWidth(), bp.getHeight(), FRAME, alphaMult);
-        }
+        begin();
+        grid(p, alphaMult);
+        frame(p, FRAME, alphaMult);
+        end();
     }
 
     /** The game's own tooltip of an item, as in cargo; a marked item's own data goes to its plugin. */
@@ -532,38 +393,6 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
     private static final String BULLET = com.fs.starfarer.api.impl.campaign.intel.BaseIntelPlugin.BULLET;
 
     /**
-     * A paragraph in one color, with each value in {@code hl} (in order of their place in the text). Every piece of the
-     * text goes in as a value of the game's formatting, each with its color, so a % in a text shows as it is.
-     */
-    private static LabelAPI para(TooltipMakerAPI el, String text, Color color, float pad, Color hl, String... values) {
-        List<String> parts = new ArrayList<>();
-        List<Color> colors = new ArrayList<>();
-        int from = 0;
-        for (String v : values) {
-            int at = v == null || v.isEmpty() ? -1 : text.indexOf(v, from);
-            if (at < 0) continue;
-            piece(parts, colors, text.substring(from, at), color);
-            piece(parts, colors, v, hl);
-            from = at + v.length();
-        }
-        piece(parts, colors, text.substring(from), color);
-        if (parts.isEmpty()) piece(parts, colors, " ", color);
-        StringBuilder format = new StringBuilder();
-        for (int i = 0; i < parts.size(); i++) format.append("%s");
-        return el.addPara(format.toString(), pad, colors.toArray(new Color[0]), parts.toArray(new String[0]));
-    }
-
-    private static void piece(List<String> parts, List<Color> colors, String text, Color color) {
-        if (text.isEmpty()) return;
-        parts.add(text);
-        colors.add(color);
-    }
-
-    private static LabelAPI para(TooltipMakerAPI el, String text, Color color, float pad) {
-        return para(el, text, color, pad, color);
-    }
-
-    /**
      * A button with its left edge at x, y of the panel; with a tooltip when one is given (the grey tooltips, and the
      * sale's). One that is off is a drawn dark box, not a button, because the game draws a disabled button lighter than
      * a live one; then this returns null.
@@ -578,7 +407,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
                                     float x, float y, float wd, float h, boolean large) {
         TooltipMakerAPI el = panel.createUIElement(wd, h, false);
         if (!on) {
-            CustomPanelAPI off = panel.createCustomPanel(wd, h, new Off());
+            CustomPanelAPI off = panel.createCustomPanel(wd, h, new Ui.Off());
             TooltipMakerAPI label = off.createUIElement(wd, h, false);
             label.setParaFont(large ? Fonts.ORBITRON_20AA : Fonts.ORBITRON_12);
             para(label, text, OFF_TEXT, 0f).setAlignment(Alignment.MID);
@@ -599,7 +428,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
     }
 
     private CustomPanelAPI box(CustomPanelAPI parent, float x, float y, float wd, float h, Color fill, Color edge, boolean dim) {
-        CustomPanelAPI b = parent.createCustomPanel(wd, h, new Box(fill, edge, dim));
+        CustomPanelAPI b = parent.createCustomPanel(wd, h, new Ui.Box(fill, edge, dim, this));
         parent.addComponent(b).inTL(x, y);
         return b;
     }
@@ -613,7 +442,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
         float brokerW = inner - standW - portrait - 2f * GAP;
         brokerBox(PAD, midY, brokerW);
         standingBox(PAD + brokerW + GAP, midY, standW);
-        CustomPanelAPI face = root.createCustomPanel(portrait, MID_H, new Pic(w.broker.getPortraitSprite(), 0f, Color.WHITE, 1f, new Color(0x0c1d25), FRAME));
+        CustomPanelAPI face = root.createCustomPanel(portrait, MID_H, new Ui.Pic(w.broker.getPortraitSprite(), 0f, Color.WHITE, 1f, new Color(0x0c1d25), FRAME, true));
         root.addComponent(face).inTL(PAD + brokerW + GAP + standW + GAP, midY);
         float lowY = midY + MID_H + GAP, lowH = h - lowY - PAD;
         iconH = lowH >= 600f ? 96f : 64f;
@@ -676,7 +505,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
         LabelAPI pl = para(pts, pointsText, Misc.getHighlightColor(), 0f);
         pl.setAlignment(Alignment.RMID);
         b.addUIElement(pts).inTL(20f + in - ptsW, 36f);
-        b.addComponent(b.createCustomPanel(in, 8f, new Bar(BrokerWindow.progress(points)))).inTL(20f, 62f);
+        b.addComponent(b.createCustomPanel(in, 8f, new Ui.Bar(BrokerWindow.progress(points)))).inTL(20f, 62f);
         TooltipMakerAPI lines = b.createUIElement(in, 70f, false);
         para(lines, m.nextLevel(points, wanted != null), SOFT, 0f);
         String pending = m.pending(points, w.stockLevel);
@@ -733,7 +562,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
         }
         float ch = 10f + top + 8f + 20f + 6f + BUTTON_H + 10f;
         int lines = (int) Math.ceil(lots.size() / COLUMNS);
-        CustomPanelAPI grid = b.createCustomPanel(wd, lines * ch + (lines - 1) * 10f, new Box(null, null, false));
+        CustomPanelAPI grid = b.createCustomPanel(wd, lines * ch + (lines - 1) * 10f, new Ui.Box(null, null, false, this));
         for (int i = 0; i < lots.size(); i++) {
             float cx = (i % (int) COLUMNS) * (cw + 10f), cy = (i / (int) COLUMNS) * (ch + 10f);
             card(grid, lots.get(i), cx, cy, cw, ch, cargoIds);
@@ -747,7 +576,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
         para(el, name(l.itemId), CYAN, 0f);
         Color status = swapping ? Misc.getHighlightColor() : l.left <= 0 ? Misc.getGrayColor() : l.soldByYou > 0 ? SOLD_BY_YOU : ORANGE;
         para(el, m.cardStatus(Items.pristine(l.itemId), l.left, l.soldByYou > 0, swapping), status, 4f);
-        el.addCustom(card.createCustomPanel(wd, iconH, new Pic(spec(l.itemId).getIconName(), 8f, Color.WHITE, 1f, ICON_BG, ICON_FRAME)), 6f);
+        el.addCustom(card.createCustomPanel(wd, iconH, new Ui.Pic(spec(l.itemId).getIconName(), 8f, Color.WHITE, 1f, ICON_BG, ICON_FRAME, true)), 6f);
         el.addTooltipToPrevious(itemTip(l.itemId, null), TooltipMakerAPI.TooltipLocation.BELOW);
         para(el, m.effect(l.itemId), Misc.getTextColor(), 6f);
         para(el, m.fits(fits(l.itemId)), MUTED, 4f);
@@ -757,7 +586,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
         boolean swapping = l == wanted, soldOut = l.left <= 0;
         boolean dim = soldOut || (wanted != null && !swapping);
         Color edge = swapping ? Misc.getHighlightColor() : l.soldByYou > 0 && !soldOut ? GOLD_FRAME : CARD_FRAME;
-        CustomPanelAPI card = grid.createCustomPanel(cw, ch, new Box(CARD, edge, dim));
+        CustomPanelAPI card = grid.createCustomPanel(cw, ch, new Ui.Box(CARD, edge, dim, this));
         grid.addComponent(card).inTL(x, y);
         float in = cw - 20f;
         TooltipMakerAPI el = card.createUIElement(in, ch, false);
@@ -785,7 +614,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
     /** The locked card of the Pristine row, below level 5. */
     private CustomPanelAPI lockedCard(CustomPanelAPI b, float wd) {
         float h = 96f;
-        CustomPanelAPI card = b.createCustomPanel(wd, h, new Box(LOCKED_BG, LOCKED_FRAME, false));
+        CustomPanelAPI card = b.createCustomPanel(wd, h, new Ui.Box(LOCKED_BG, LOCKED_FRAME, false, this));
         String icon = null;
         for (SpecialItemSpecAPI s : Global.getSettings().getAllSpecialItemSpecs()) {
             if (Items.pristine(s.getId())) {
@@ -793,7 +622,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
                 break;
             }
         }
-        card.addComponent(card.createCustomPanel(72f, 72f, new Pic(icon, 0f, Color.GRAY, 0.22f, null, null))).inTL(14f, 12f);
+        card.addComponent(card.createCustomPanel(72f, 72f, new Ui.Pic(icon, 0f, Color.GRAY, 0.22f, null, null, true))).inTL(14f, 12f);
         TooltipMakerAPI el = card.createUIElement(wd - 110f, h - 20f, false);
         para(el, t.text("card_locked"), SOFT, 0f);
         para(el, t.text("card_locked_text"), ORANGE, 4f);
@@ -804,7 +633,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
     /** The swap bar under the cards: what the player gives and gets, the fee, Confirm swap and Cancel, and its line. */
     private void swapBar(CustomPanelAPI b, TooltipMakerAPI sc, float wd, Row row) {
         float h = 56f, bw = 130f;
-        CustomPanelAPI bar = b.createCustomPanel(wd, h, new Box(SWAP_BG, Misc.getHighlightColor(), false));
+        CustomPanelAPI bar = b.createCustomPanel(wd, h, new Ui.Box(SWAP_BG, Misc.getHighlightColor(), false, this));
         int fee = BrokerRules.swapFee(basePrice(wanted.itemId));
         String feeText = Misc.getDGSCredits(fee);
         TooltipMakerAPI el = bar.createUIElement(wd - 2f * bw - 50f, h - 10f, false);
@@ -842,7 +671,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
 
     private void rowIcon(CustomPanelAPI row, Row r, float h) {
         TooltipMakerAPI el = row.createUIElement(56f, 56f, false);
-        el.addCustom(row.createCustomPanel(56f, 56f, new Pic(spec(r.itemId).getIconName(), 2f, Color.WHITE, 1f, null, null)), 0f);
+        el.addCustom(row.createCustomPanel(56f, 56f, new Ui.Pic(spec(r.itemId).getIconName(), 2f, Color.WHITE, 1f, null, null, true)), 0f);
         el.addTooltipToPrevious(itemTip(r.itemId, r.data), TooltipMakerAPI.TooltipLocation.LEFT);
         row.addUIElement(el).inTL(10f, (h - 56f) / 2f);
     }
@@ -854,7 +683,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
         TooltipMakerAPI dry = Global.getSettings().createCustom(tw, 10f, null).createUIElement(tw, 10f, false);
         saleText(dry, r);
         float textH = dry.getHeightSoFar(), h = Math.max(104f, 10f + textH + 6f + 24f + 10f);
-        CustomPanelAPI row = b.createCustomPanel(wd, h, new Box(CARD, new Color(0x1a4650), false));
+        CustomPanelAPI row = b.createCustomPanel(wd, h, new Ui.Box(CARD, new Color(0x1a4650), false, this));
         rowIcon(row, r, h);
         boolean pristine = Items.pristine(r.itemId);
         int base = basePrice(r.itemId), n = count(r);
@@ -890,7 +719,7 @@ final class BrokerPanel extends BaseCustomUIPanelPlugin {
         TooltipMakerAPI dry = Global.getSettings().createCustom(tw, 10f, null).createUIElement(tw, 10f, false);
         swapText(dry, r, s, selected);
         float textH = dry.getHeightSoFar(), h = Math.max(76f, textH + 20f);
-        CustomPanelAPI row = b.createCustomPanel(wd, h, new Box(CARD, selected ? Misc.getHighlightColor() : new Color(0x1a4650), s.grey));
+        CustomPanelAPI row = b.createCustomPanel(wd, h, new Ui.Box(CARD, selected ? Misc.getHighlightColor() : new Color(0x1a4650), s.grey, this));
         rowIcon(row, r, h);
         TooltipMakerAPI el = row.createUIElement(tw, textH, false);
         swapText(el, r, s, selected);

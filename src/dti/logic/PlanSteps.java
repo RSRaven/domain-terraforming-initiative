@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Which step of a plan goes in the colony's build queue now. A step whose structure is built or queued is under way. A
@@ -81,7 +82,7 @@ public final class PlanSteps {
             boolean after = earlier;
             earlier |= st.fits;
             if (!seen.add(structure)) {
-                out.add(new View(st, Kind.WAITING, SAME_STRUCTURE));
+                out.add(new View(st, Kind.WAITING, st.fits ? SAME_STRUCTURE : MISPLACED));
             } else if (colony.underWay(structure)) {
                 out.add(new View(st, Kind.UNDER_WAY, null));
             } else if (!st.fits) {
@@ -119,15 +120,9 @@ public final class PlanSteps {
         return views.isEmpty() ? null : views.get(0).why;
     }
 
-    /** A step the plan cannot do where it is: not possible at its place, or on the planet now with no step before it. */
+    /** A step the plan cannot do where it is: not possible at its place, or on the planet now with no step before it: the plan cannot start so. */
     public static boolean issue(View v) {
         return v.kind == Kind.WAITING && (MISPLACED.equals(v.why) || NOT_NOW.equals(v.why));
-    }
-
-    /** Some step is an {@link #issue}: the plan cannot start so. */
-    public static boolean issue(List<View> views) {
-        for (View v : views) if (issue(v)) return true;
-        return false;
     }
 
     // ---- a plan at a glance ----
@@ -170,6 +165,40 @@ public final class PlanSteps {
         if (left > 0) out += ", step " + (done + 1) + " of " + (done + left);
         if (paused) return out + " (paused)";
         return waits == null ? out : out + ", waits: " + waits;
+    }
+
+    /** Why a plan waits, in one or two words for a narrow row: "Waits: fund", "Waits: research" or "Waits". money: it waits only for money. */
+    public static String waitsFor(String why, boolean money) {
+        return money ? "Waits: fund" : why != null && why.startsWith(NEEDS_RESEARCH) ? "Waits: research" : "Waits";
+    }
+
+    /** Waits as a whole ({@link #waits}), and only for money. controlMoney: the Terraforming Control does. */
+    public static boolean waitsForMoney(List<View> views, String control, boolean controlMoney) {
+        return control != null ? controlMoney : !views.isEmpty() && views.get(0).money;
+    }
+
+    /**
+     * The builds of a list of steps, each {first, last}: the steps of a repeat structure right after one another are one
+     * build, which moves, goes and shows as one.
+     */
+    public static List<int[]> builds(List<String> structures, Predicate<String> repeat) {
+        List<int[]> out = new ArrayList<>();
+        for (int i = 0; i < structures.size(); i++) {
+            if (i > 0 && structures.get(i).equals(structures.get(i - 1)) && repeat.test(structures.get(i))) out.get(out.size() - 1)[1] = i;
+            else out.add(new int[]{i, i});
+        }
+        return out;
+    }
+
+    /** What a changed list has against the list it changes: "2 steps added, 1 removed", "The order is new", or "No change". */
+    public static String changed(List<String> was, List<String> now) {
+        List<String> added = new ArrayList<>(now), removed = new ArrayList<>(was);
+        for (String s : was) added.remove(s);
+        for (String s : now) removed.remove(s);
+        int a = added.size(), r = removed.size();
+        if (a == 0 && r == 0) return was.equals(now) ? "No change" : "The order is new";
+        if (a == 0) return r + (r == 1 ? " step removed" : " steps removed");
+        return a + (a == 1 ? " step added" : " steps added") + (r == 0 ? "" : ", " + r + " removed");
     }
 
     /** Names for a sentence: "A", "A and B", "A, B and C". */

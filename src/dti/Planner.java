@@ -19,6 +19,7 @@ import dti.logic.Budget;
 import dti.logic.Farmland;
 import dti.logic.Light;
 import dti.logic.Overview;
+import dti.logic.PlanFit;
 import dti.logic.PlanSteps;
 import dti.logic.PlanTime;
 import dti.logic.ProjectRow;
@@ -57,7 +58,7 @@ public final class Planner {
     }
 
     /**
-     * A usable structure the player has unlocked (with AoTD: researched): the searches and Add a step offer only these.
+     * A usable structure the player has unlocked (with AoTD: researched): the searches and the list of what to add offer only these.
      * A step of a list from before waits for the research.
      */
     static boolean available(DtiData.Structure s) {
@@ -127,10 +128,38 @@ public final class Planner {
         if (intel != null && intel.hasQueued(market.getId(), structureId)) intel.queued(market.getId()).remove(structureId);
     }
 
-    /** A project of the structure ended, done or with nothing changed: the first step of that structure leaves the colony's list. */
-    public static void stepEnded(MarketAPI market, String structureId) {
+    /**
+     * A project of the structure ended, done or with nothing changed: the first step of that structure leaves the colony's list.
+     * goesOn: a repeat structure starts its next step now. It counts as ended only when the build ends; with no entry left
+     * for the step that runs, {@link #withRunning} gives it one.
+     */
+    public static void stepEnded(MarketAPI market, String structureId, boolean goesOn) {
         ProjectsIntel intel = ProjectsIntel.get();
-        if (intel != null && intel.plans().containsKey(market.getId()) && intel.steps(market.getId()).remove(structureId)) intel.stepDone(market.getId());
+        if (intel == null || !intel.plans().containsKey(market.getId())) return;
+        List<String> steps = intel.steps(market.getId());
+        int at = steps.indexOf(structureId);
+        if (at < 0) return;
+        steps.remove(at);
+        // The card of the build has not ended: the build goes on, or its next steps are still on the list.
+        if (goesOn || at < steps.size() && steps.get(at).equals(structureId) && ColoniesView.repeats(structureId)) return;
+        intel.stepDone(market.getId());
+    }
+
+    /** The cards of the colony's plan: the ended ones, then those that Your colonies shows ({@link #cards(ProjectsIntel, String, int)}). */
+    static int cards(ProjectsIntel intel, String marketId) {
+        MarketAPI market = Global.getSector().getEconomy().getMarket(marketId);
+        if (market != null) withRunning(market, intel.steps(marketId));
+        return cards(intel, marketId, intel.steps(marketId).size());
+    }
+
+    /**
+     * The same up to the first count steps of the list, so the number of the card with the last of these: the ended ones,
+     * the Terraforming Control the plan builds first, then one for each build.
+     */
+    static int cards(ProjectsIntel intel, String marketId, int count) {
+        MarketAPI market = Global.getSector().getEconomy().getMarket(marketId);
+        List<String> list = intel.steps(marketId);
+        return intel.done(marketId) + (market != null && needsControl(market, list, false) ? 1 : 0) + PlanSteps.builds(list.subList(0, count), ColoniesView::repeats).size();
     }
 
     /**
@@ -176,6 +205,33 @@ public final class Planner {
         intel.paused().add(market.getId());
         intel.show(market.getId());
         Terraform.message(market, MessageClickAction.INTEL_TAB, intel, "Plan paused", "Goal: " + goalName(intel.plans().get(market.getId())), why);
+    }
+
+    /**
+     * The colony's plan ends when it has no step left, with a message, but not a quiet plan ({@link ProjectsIntel#untouched})
+     * or one kept before its start. So a finished plan never waits for the next day, and what the player adds then is a new
+     * plan. False when the plan goes on. With terraforming off, no plan ends.
+     */
+    public static boolean endIfDone(MarketAPI market) {
+        ProjectsIntel intel = ProjectsIntel.get();
+        String id = market.getId();
+        if (intel == null || !DtiSettings.on(Area.TERRAFORMING.setting) || !intel.plans().containsKey(id)) return false;
+        List<String> list = withRunning(market, intel.steps(id));
+        clean(list);
+        if (!list.isEmpty()) return false;
+        String goal = intel.plans().get(id);
+        boolean quiet = intel.untouched(id) || intel.unstarted().contains(id);
+        intel.endPlan(id);
+        if (!quiet) Terraform.message(market, "Plan done", "Goal: " + goalName(goal));
+        return true;
+    }
+
+    /** A save can hold a started plan whose last step ended before the save: it ends as the save loads, with no message. */
+    static void endFinished(ProjectsIntel intel) {
+        for (String id : new ArrayList<>(intel.plans().keySet())) {
+            MarketAPI market = Global.getSector().getEconomy().getMarket(id);
+            if (intel.steps(id).isEmpty() && (market == null || running(market).isEmpty())) intel.endPlan(id);
+        }
     }
 
     /** Takes out the steps the game data has no project for (a later version removed the structure). */
@@ -408,6 +464,11 @@ public final class Planner {
         }
 
         @Override
+        public Set<String> suppressed() {
+            return suppressed;
+        }
+
+        @Override
         public List<? extends ProjectRow> rows(String structure) {
             List<DtiData.Project> own = rows.get(structure);
             return own != null ? own : DtiData.projectsOf(structure);
@@ -457,9 +518,8 @@ public final class Planner {
         String type = market.getPlanetEntity().getTypeId();
         Survey.Plan plan = Survey.replay(type, Terraform.conditionIds(market), list, runningRows(market), world(market));
         String control = null;
-        ProjectsIntel intel = ProjectsIntel.get();
-        boolean controlMoney = false, bare = PlanSteps.needsNoControl(!draft && intel != null && intel.untouched(market.getId()), running(market), list);
-        if (!bare && market.getIndustry(DtiData.CONTROL) == null && !market.getConstructionQueue().hasItem(DtiData.CONTROL)) {
+        boolean controlMoney = false, first = needsControl(market, list, draft);
+        if (first && !market.getConstructionQueue().hasItem(DtiData.CONTROL)) {
             control = controlBlock(market);
             if (control == null) {
                 control = budget.take(price(market, DtiData.CONTROL));
@@ -467,10 +527,16 @@ public final class Planner {
             }
             if (control == null && apply) colony.paid += queue(market, DtiData.CONTROL, colony.names);
         }
-        if (!bare && control == null && market.getIndustry(DtiData.CONTROL) == null) control = "";
+        if (first && control == null) control = "";
         List<PlanSteps.View> steps = PlanSteps.walk(type, plan, colony, apply, budget);
         if (!colony.names.isEmpty()) note(market, "DTI Planner", PlanSteps.names(colony.names) + " queued", Misc.getDGSCredits(colony.paid) + " paid from the terraforming fund");
         return new Status(plan, steps, control, controlMoney, before - budget.left());
+    }
+
+    /** The colony has no Terraforming Control, and the list builds one first ({@link PlanSteps#needsNoControl}); draft: as for {@link #status}. */
+    private static boolean needsControl(MarketAPI market, List<String> list, boolean draft) {
+        ProjectsIntel intel = ProjectsIntel.get();
+        return market.getIndustry(DtiData.CONTROL) == null && !PlanSteps.needsNoControl(!draft && intel != null && intel.untouched(market.getId()), running(market), list);
     }
 
     /**
@@ -576,6 +642,53 @@ public final class Planner {
         }
         float days = PlanTime.schedule(items);
         return new Cost(now, days, PlanTime.upkeep(items, others, market.getHazardValue(), min), steps, research);
+    }
+
+    // ---- what fits at the end of a plan ----
+
+    private static final PlanFit.Names NAMES = new PlanFit.Names() {
+        @Override
+        public String condition(String id) {
+            return Terraform.conditionName(id);
+        }
+
+        @Override
+        public String type(String id) {
+            return Terraform.typeName(id);
+        }
+    };
+
+    /**
+     * Every structure to add, tried at the end of the list ({@link PlanFit#list}). s: the list's status, which
+     * played it already, or null for an empty list. hazard: the hazard the page shows after the plan
+     * ({@code cost(market, s).upkeep.hazard}, or the colony's own with no step); a step's change counts from it.
+     */
+    static List<PlanFit> fits(MarketAPI market, Status s, float hazard) {
+        World world = world(market);
+        Map<String, DtiData.Project> running = runningRows(market);
+        Survey.Plan end = s != null ? s.plan
+                : Survey.replay(market.getPlanetEntity().getTypeId(), Terraform.conditionIds(market), Collections.<String>emptyList(), running, world);
+        List<String> offered = new ArrayList<>();
+        for (DtiData.Structure st : DtiData.structures()) if (available(st)) offered.add(st.id);
+        // As the plan's own hazard (cost): what any building suppresses adds none.
+        Set<String> noHazard = new HashSet<>();
+        for (MarketConditionAPI c : market.getConditions()) if (market.isConditionSuppressed(c.getId())) noHazard.add(c.getId());
+        return PlanFit.list(end, offered, running, world, NAMES, hazard, noHazard);
+    }
+
+    /** The structure fits at an earlier place of the colony's list ({@link PlanFit#earlier}). */
+    static boolean fitsEarlier(MarketAPI market, List<String> list, String structure) {
+        return PlanFit.earlier(market.getPlanetEntity().getTypeId(), Terraform.conditionIds(market), list, runningRows(market), structure, world(market));
+    }
+
+    /** What the steps of one build do to a planet of this type, for their card ({@link PlanFit#effect}). */
+    static String effect(String type, List<Survey.Step> steps) {
+        return PlanFit.effect(type, steps, DtiData.ladder(), NAMES);
+    }
+
+    /** Why a step whose {@link Survey.Step#fits} is false is not possible at its place ({@link PlanFit#reason}). */
+    static String reason(MarketAPI market, Survey.Step st) {
+        return PlanFit.reason(st.type, st.conditions, st.row.structure, world(market), NAMES);
     }
 
     /** The build days left: all of them before the build starts (industries.csv), none once its project runs. */
@@ -786,7 +899,6 @@ public final class Planner {
         String waiting = null;
         for (String id : new ArrayList<>(intel.plans().keySet())) {
             MarketAPI market = Global.getSector().getEconomy().getMarket(id);
-            String goal = intel.plans().get(id);
             if (market == null || !market.isPlayerOwned() || market.getPlanetEntity() == null) {
                 intel.endPlan(id);
                 continue;
@@ -795,18 +907,11 @@ public final class Planner {
             // A plan DTI made of the running structures, untouched by the player, follows the colony screen: what left the queue leaves the plan.
             boolean quiet = intel.untouched(id);
             if (quiet) for (String st : lost) intel.steps(id).removeIf(st::equals);
-            List<String> list = withRunning(market, intel.steps(id));
-            clean(list);
-            // A plan kept before its start buys nothing; with no step left, it ends, its money back to the fund.
-            if (intel.unstarted().contains(id) && list.isEmpty()) intel.endPlan(id);
+            if (endIfDone(market)) continue;
+            List<String> list = intel.steps(id);
             if (intel.paused().contains(id) || intel.unstarted().contains(id)) continue;
             if (!lost.isEmpty() && !quiet) {
                 pause(intel, market, market.instantiateIndustry(lost.get(0)).getCurrentName() + " left the build queue, so the plan stopped. Resume or change it in DTI Projects.");
-                continue;
-            }
-            if (list.isEmpty()) {
-                intel.endPlan(id);
-                if (!quiet) Terraform.message(market, "Plan done", "Goal: " + goalName(goal));
                 continue;
             }
             budget.plan(market.getName(), intel.paid(id));
@@ -829,7 +934,7 @@ public final class Planner {
         if (stopper != null && !stopper.equals(intel.fundShort())) {
             intel.show(stopper);
             Terraform.message(shortAt, MessageClickAction.INTEL_TAB, intel, "Fund short", waiting + " needs " + Misc.getDGSCredits(budget.needs())
-                    + " more in the terraforming fund. Add money in DTI Projects, Your colonies.");
+                    + " more in the terraforming fund. Add money in DTI Projects.");
         }
         intel.fundShort(stopper);
         // A colony without a plan: its queued structures stay on the list until they are built or leave the queue.

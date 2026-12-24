@@ -191,7 +191,7 @@ public class PlanetIntel extends BaseIntelPlugin {
         String[] types = {oldType, newType};
         for (int k = 0; k < 2; k++) {
             TooltipMakerAPI column = panel.createUIElement(w, h + 22f, false);
-            PlanetAPI look = look(types[k]);
+            PlanetAPI look = look(planet, types[k]);
             if (look != null) column.showPlanetInfo(look, w, h, false, 0f);
             column.addPara((k == 0 ? "Before: " : "After: ") + Terraform.typeName(types[k]), Misc.getGrayColor(), look == null ? 0f : 3f).setAlignment(Alignment.MID);
             tall = Math.max(tall, column.getHeightSoFar());
@@ -206,7 +206,7 @@ public class PlanetIntel extends BaseIntelPlugin {
      * A copy of the planet with another type, only for its picture. The game draws a picture only for a planet that
      * exists, so the copy is added to the planet's location and taken out at once; the picture keeps the object.
      */
-    private PlanetAPI look(String type) {
+    static PlanetAPI look(PlanetAPI planet, String type) {
         LocationAPI where = planet.getContainingLocation();
         if (where == null) return null;
         try {

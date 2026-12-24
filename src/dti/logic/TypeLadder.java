@@ -93,7 +93,8 @@ public final class TypeLadder {
         }
     }
 
-    private final Map<String, TypeRow> types = new HashMap<>();
+    /** In the order of planet_types.csv. */
+    private final Map<String, TypeRow> types = new LinkedHashMap<>();
     private final List<Rule> rules;
 
     public TypeLadder(Collection<TypeRow> typeRows, Collection<Rule> ruleRows) {
@@ -150,6 +151,12 @@ public final class TypeLadder {
     public boolean hasArchetype(String archetype) {
         for (TypeRow r : types.values()) if (r.archetype.equals(archetype)) return true;
         return false;
+    }
+
+    /** The first planet type of this archetype that the game has, or null. */
+    public String typeOf(String archetype, Env env) {
+        for (TypeRow r : types.values()) if (r.archetype.equals(archetype) && !r.blocked && env.loaded.test(r.type)) return r.type;
+        return null;
     }
 
     /** The type's archetype, or null when the type is blocked. */

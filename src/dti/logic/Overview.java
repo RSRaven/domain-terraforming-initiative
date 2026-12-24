@@ -81,13 +81,13 @@ public final class Overview {
         return g == Group.ALL || g == Group.TERRAFORMING && a == Area.TERRAFORMING || g == Group.COLONY && a == Area.COLONY;
     }
 
-    /** The line under the entry's name in the Intel list: "5 projects, 1 with problems", problems as {@link StateFilter#PROBLEMS}. */
+    /** The line under the entry's name in the Intel list: "5 projects, 1 with a problem", problems as {@link StateFilter#PROBLEMS}. */
     public static String summary(List<Row> rows) {
         if (rows.isEmpty()) return "No projects";
         int problems = 0;
         for (Row r : rows) if (shows(StateFilter.PROBLEMS, r.state)) problems++;
         String n = rows.size() == 1 ? "1 project" : rows.size() + " projects";
-        return problems == 0 ? n : n + ", " + problems + " with problems";
+        return problems == 0 ? n : n + ", " + problems + " with a problem";
     }
 
     /**

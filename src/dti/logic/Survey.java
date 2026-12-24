@@ -40,6 +40,9 @@ public final class Survey {
         /** The best farmland of the type (planet_types.csv): with the same hazard, the type with the better farmland wins. */
         Farmland farmlandBest(String type);
 
+        /** The conditions something else suppresses: no row works on them. */
+        Set<String> suppressed();
+
         /** Every row of the structure, offered or not; empty for a structure the data does not have. */
         List<? extends ProjectRow> rows(String structure);
     }
@@ -293,19 +296,26 @@ public final class Survey {
         Plan p = new Plan(type, new LinkedHashSet<>(conditions), Collections.<Step>emptyList(), hazard(conditions, world));
         Set<String> seen = new HashSet<>();
         for (String s : structures) {
-            List<? extends ProjectRow> own = world.rows(s);
-            if (own.isEmpty()) continue;
+            if (world.rows(s).isEmpty()) continue;
             ProjectRow row = seen.add(s) ? running.get(s) : null;
-            if (row == null) for (ProjectRow r : world.offered(p.type, p.conditions)) if (r.structure.equals(s)) row = r;
-            Plan next = row == null ? null : step(p, row, world);
-            if (next == null) {
-                List<Step> steps = new ArrayList<>(p.steps);
-                steps.add(new Step(own.get(0), p.type, false, p.conditions));
-                next = new Plan(p.type, p.conditions, steps, p.hazard);
-            }
-            p = next;
+            p = add(p, s, row, row == null ? world.offered(p.type, p.conditions) : Collections.<ProjectRow>emptyList(), world);
         }
         return p;
+    }
+
+    /**
+     * The plan with the structure as its next step: the running row when not null, else the structure's row of offered,
+     * the menu at the plan's end. A structure not possible there is a step with {@link Step#fits} false. The structure
+     * has rows.
+     */
+    static Plan add(Plan p, String structure, ProjectRow running, List<? extends ProjectRow> offered, World world) {
+        ProjectRow row = running;
+        if (row == null) for (ProjectRow r : offered) if (r.structure.equals(structure)) row = r;
+        Plan next = row == null ? null : step(p, row, world);
+        if (next != null) return next;
+        List<Step> steps = new ArrayList<>(p.steps);
+        steps.add(new Step(world.rows(structure).get(0), p.type, false, p.conditions));
+        return new Plan(p.type, p.conditions, steps, p.hazard);
     }
 
     /** Lower hazard; with the same hazard, a type with better farmland (Terran over Desert). */

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.6
+
+- **A new look for the DTI Planner:** the terraforming fund is on top of all three pages, and the help texts are now tooltips.
+- **Your colonies** shows the colonies, the open plan and what you can add side by side. The plan shows the planet now and after, the step that runs, and its price, upkeep and time. A colony with no plan shows each goal with its hazard, steps, price and time.
+- **What fits:** the list on the right shows the structures that fit after the last step and what each one does there. The others say why they do not fit. The list changes after every change of the plan.
+- **Undo** takes back your last change, until you press Start plan or Change plan.
+- **Conditions:** click the farmland, marine life or organics you want, or a condition to remove or add. A second click takes it back. What the plan changes is gold.
+- **Projects:** one box for each colony. Click it to open the colony's plan.
+- **Known planets:** the filters on top, the list on the left, the steps of the open planet on the right.
+- A plan now ends at once when its last structure is done.
+- Fix: no plan was found for Volturnian Lobster Pens as a condition.
+- Fix: a second copy of a structure that is not possible at its place now shows in red, and the plan cannot start with it.
+- Works with saves from 0.5.5. Your plans and your fund stay.
+
 ## 0.5.5
 
 - **The terraforming black market:** a few brokers in the sector trade DTI items for credits, off the market lists. They sell items, buy yours, and swap one item for another of the same tier for a fee. Your terraforming work and the items you sell them raise your standing with all of them, and a higher standing means more stock. Finding them is up to you.

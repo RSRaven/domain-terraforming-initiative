@@ -3,7 +3,7 @@
 	"name": "Domain Terraforming Initiative",
 	"author": "RSRaven",
 	"utility": "false",
-	"version": "0.5.5",
+	"version": "0.5.6",
 	"description": "Terraforming as a megaproject: a Terraforming Control and project structures that change a world's conditions and type. MIT license.",
 	"gameVersion": "0.98.5a-RC9",
 	"jars": ["jars/dti.jar"],

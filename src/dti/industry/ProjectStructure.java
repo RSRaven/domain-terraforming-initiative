@@ -493,7 +493,7 @@ public class ProjectStructure extends BaseIndustry {
 
     /** Repeat mode: the step ended (title); a message with these lines and the next step, which starts now. */
     private void nextStep(DtiData.Project next, String title, List<String> lines) {
-        Planner.stepEnded(market, getId());
+        Planner.stepEnded(market, getId(), true);
         lines.add("Step " + (step() + 1) + " starts: it " + does(next));
         Terraform.message(market, getCurrentName() + ": " + title, lines.toArray(new String[0]));
         step = step() + 1;
@@ -518,8 +518,9 @@ public class ProjectStructure extends BaseIndustry {
     /** Ends the project without unrest and removes the structure. Its AI core and item go to the colony's storage ({@link #close}). */
     private void end(String title, String... lines) {
         ended = true;
-        Planner.stepEnded(market, getId());
+        Planner.stepEnded(market, getId(), false);
         close(this, title, lines);
+        Planner.endIfDone(market);
     }
 
     /**
