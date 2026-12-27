@@ -104,9 +104,10 @@ public class SupportStructure extends BaseIndustry {
 
     // ---- build menu ----
 
-    /** Its area, unlock and toggle allow it, and the colony has a condition of its list that nothing else suppresses. */
+    /** A planet, not a station; its area, unlock and toggle allow it, and the colony has a condition of its list that nothing else suppresses. */
     protected boolean offered() {
-        return ProjectStructure.menuAllows(getId(), market) && Support.offered(DtiData.suppression(by()), Terraform.conditionIds(market), Terraform.suppressed(market));
+        return market.getPlanetEntity() != null && ProjectStructure.menuAllows(getId(), market)
+                && Support.offered(DtiData.suppression(by()), Terraform.conditionIds(market), Terraform.suppressed(market));
     }
 
     @Override

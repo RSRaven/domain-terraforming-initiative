@@ -1,0 +1,9 @@
+station,conditions,note
+arcadia_station,volatiles_abundant,What the base game's Arcadia Station starts with
+laicaille_habitat,ore_abundant,Laicaille Habitat
+new_maxios,ore_moderate,New Maxios
+port_tse,"ore_abundant,rare_ore_rich",Port Tse Franchise Station
+thule_pirate_station,"volatiles_diffuse,cold",Thulian Raider Base
+derinkuyu_station,ore_sparse,Derinkuyu Mining Station
+boggled_mining,"ore_moderate,rare_ore_moderate",Tag: a TaSC mining station at TaSC's default setting
+boggled_siphon,volatiles_diffuse,Tag: a TaSC siphon station

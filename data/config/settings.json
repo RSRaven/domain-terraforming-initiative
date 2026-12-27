@@ -64,6 +64,7 @@
 			"dti_core_integration":"graphics/dti/tech/dti_core_integration.png",
 			"dti_material_efficiency":"graphics/dti/tech/dti_material_efficiency.png",
 			"dti_planetary_synthesis":"graphics/dti/tech/dti_planetary_synthesis.png",
+			"dti_orbital_construction":"graphics/dti/tech/dti_orbital_construction.png",
 			"dti_atmo_accretor_sub":"graphics/dti/tech/sub/dti_atmo_accretor.png",
 			"dti_atmo_forge_sub":"graphics/dti/tech/sub/dti_atmo_forge.png",
 			"dti_atmo_scrubber_sub":"graphics/dti/tech/sub/dti_atmo_scrubber.png",
@@ -101,6 +102,9 @@
 			"dti_storm_dampener_grid_sub":"graphics/dti/tech/sub/dti_storm_dampener_grid.png",
 			"dti_terraforming_control_sub":"graphics/dti/tech/sub/dti_terraforming_control.png",
 			"dti_volatiles_extractor_sub":"graphics/dti/tech/sub/dti_volatiles_extractor.png"
+		},
+		"dti":{
+			"dti_mod_icon":"graphics/dti/dti_mod_icon.png"
 		},
 		"industry":{
 			"dti_domed_cities_sky":"graphics/dti/industry/dti_domed_cities_sky.png",

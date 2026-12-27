@@ -30,6 +30,11 @@ public final class Unlocks {
         return s != null && !s.tech.isEmpty() ? techName(s.tech) : null;
     }
 
+    /** A feature that is no structure, behind this tech: the rule of {@link #unlocked}. */
+    static boolean tech(String techId) {
+        return UnlockRule.unlocked(false, flag(), DtiSettings.on("dti_unlockWithoutQuests"), aotd(), DtiSettings.on("dti_unlockWithoutResearch"), () -> AotdResearch.researched(techId));
+    }
+
     public static boolean unlocked(String structureId) {
         DtiData.Structure s = DtiData.structure(structureId);
         return UnlockRule.unlocked(s != null && s.noAotd, flag(), DtiSettings.on("dti_unlockWithoutQuests"), aotd(), DtiSettings.on("dti_unlockWithoutResearch"),

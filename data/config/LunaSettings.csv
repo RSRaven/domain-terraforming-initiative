@@ -38,6 +38,8 @@ dti_enable_domes,Domed Cities,Boolean,true,,"Offer the domes: Domed Cities, Sky 
 dti_enable_agrav_grid,City Agrav Grid,Boolean,true,,"Offer the City Agrav Grid (with the domes: no high or low gravity).",,,Colony Development
 dti_enable_impact_grid,Impact Defense Grid,Boolean,true,,"Offer the Impact Defense Grid (no meteor impacts).",,,Colony Development
 dti_enable_hydroponics,Hydroponic Farms,Boolean,true,,"Offer Hydroponic Farms (food on a colony with no farmland and no water surface).",,,Colony Development
+dti_enable_mining_stations,Mining stations,Boolean,true,,"Offer a mining station at the asteroids of a belt or a field. Off: no new ones, and with Old stations off too, their AoTD technology cannot be researched. Built ones stay. Turn it off to use the mining stations of another mod, such as TaSC.",,,Colony Development
+dti_enable_old_stations,Old stations,Boolean,true,,"Offer to bring an abandoned station back as a colony. Off: no new ones, and with Mining stations off too, their AoTD technology cannot be researched. Restored ones stay. Turn it off to use the restoration of another mod, such as TaSC.",,,Colony Development
 dti_civicGrowth,Civic Integration growth bonus in percent of colony size,Int,100,,"After Civic Integration ends, population growth goes up by this share of the colony size. 100: as much as the colony size.",0,500,Colony Development
 dti_civicGrowthDays,Civic Integration growth bonus days,Int,180,,"How long the growth bonus lasts after Civic Integration ends.",0,1000,Colony Development
 dti_laborUpkeepCut,Labor Camps colony upkeep cut in percent,Int,15,,"While the Labor Camps stand, the upkeep of the whole colony goes down by this share.",0,100,Colony Development

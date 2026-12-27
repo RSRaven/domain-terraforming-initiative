@@ -12,6 +12,7 @@ A Starsector 0.98.5a mod. Terraforming is a megaproject: you plan a colony's cha
 - **The Terraforming Control and 26 terraforming structures.** Each one works on one thing: toxic, dense, thin or no atmosphere; heat and cold; poor light and darkness; tectonic activity; extreme weather; pollution; an inimical biosphere; radiation. Others bring water with comets or take it away, improve the soil, seed marine life, raise the organics through life, or make a mild climate. When the conditions change enough, the planet changes its type. The planner builds them: they are not in the build menu unless you turn on a setting.
 - **Reverse projects:** the Atmospheric Siphon, the Deep Core Extractor and the Volatiles Extractor take resources from a world, at a price. The planner builds them too.
 - **Colony Development:** Civic Integration, Labor Camps and the Purge Detachment work on the colony's people. Domed Cities (Sky Cities on a gas giant, Seafloor Cities on a water world), the City Agrav Grid and the Impact Defense Grid protect a colony from its hazards. Hydroponic Farms feed a colony that has no farmland.
+- **Stations:** click an asteroid in a belt or a field to found a mining station, a colony with no planet. The bigger the belt, the better its ore, and you see it before you pay. An abandoned station can be a colony again, at half the price. You choose its name.
 - **24 special items** that make projects faster or cheaper. They wear out. DTI can take them, and AI cores, from the colony's storage.
 - **Projects take goods.** A short supply stops a project, and a long one makes it lose progress.
 - **DTI Projects** also lists every running project and build, by colony.
@@ -20,7 +21,7 @@ A Starsector 0.98.5a mod. Terraforming is a megaproject: you plan a colony's cha
 - **Terraforming contracts:** your colonies are not the only worlds that need terraforming, and some people will pay for the work. Finding them is up to you.
 - **The terraforming black market:** a few brokers in the sector sell, buy and swap DTI items for credits. The better your standing with them, the more they have to sell. Finding them is up to you.
 - **The Captive Sun** lights a dark world with a small star of its own.
-- **Settings** in LunaLib: switch terraforming or Colony Development off, turn single kinds of projects off, show the terraforming structures in the build menu, take items and cores from storage, turn the brokers off, and change the numbers.
+- **Settings** in LunaLib: switch terraforming or Colony Development off, turn single kinds of projects off, show the terraforming structures in the build menu, take items and cores from storage, turn the brokers, the mining stations or the old stations off (for example to use those of TaSC), and change the numbers.
 
 ## Pictures
 
@@ -34,9 +35,9 @@ Every structure with its picture and its game text, by group: [the Terraforming 
 - [LunaLib](https://fractalsoftworks.com/forum/index.php?topic=25658.0)
 
 Optional:
-- **Ashes of the Domain (Vaults of Knowledge):** the structures come with research, on their own tab with 36 techs in 6 eras, like AoTD's; 8 of them give small bonuses to the projects. The DTI Planner opens with the Eridani-Utopia Charter. The AoTD workshop can make our items.
+- **Ashes of the Domain (Vaults of Knowledge):** the structures come with research, on their own tab with 37 techs in 6 eras, like AoTD's; 8 of them give small bonuses to the projects. The DTI Planner opens with the Eridani-Utopia Charter. The AoTD workshop can make our items.
 - **MagicLib:** four achievements, two of them hidden.
-- **Console Commands:** test commands `DTI_Unlock`, `DTI_Status`, `DTI_Progress`, `DTI_Short`, `DTI_Sun`, `DTI_Event`, `DTI_Contract` and `DTI_BlackMarket`.
+- **Console Commands:** test commands `DTI_Unlock`, `DTI_Status`, `DTI_Progress`, `DTI_Short`, `DTI_Sun`, `DTI_Event`, `DTI_Contract`, `DTI_BlackMarket` and `DTI_Belts`.
 
 Tested with Nexerelin, AoTD, DIY Planets and TaSC.
 
@@ -63,7 +64,8 @@ You cannot remove DTI from a save. Once you save a game with DTI on, that save n
 
 The plan by version, with no dates. It can change, mostly from what you report.
 
-- **0.6:** the hypershunt line, the planet creation line, and stations.
+- **0.6.1:** the hypershunt.
+- **0.6.2:** a new planet from an asteroid belt.
 - **0.7:** the quests: the unlock paths and some hidden content.
 - **0.8:** AI factions terraform their own worlds.
 - **0.9:** AI raids on your research, and a smarter AI.

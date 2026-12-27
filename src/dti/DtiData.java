@@ -2,7 +2,9 @@ package dti;
 
 import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.impl.campaign.econ.ResourceDepositsCondition;
 import dti.logic.Area;
+import dti.logic.BeltOre;
 import dti.logic.BrokerTexts;
 import dti.logic.Cells;
 import dti.logic.Ecology;
@@ -81,6 +83,9 @@ public final class DtiData {
     private static final Map<String, String[]> contractTexts = new HashMap<>();
     /** broker_texts.csv: the texts of the terraforming brokers. */
     private static BrokerTexts brokerTexts = new BrokerTexts(Collections.<String, String>emptyMap());
+    private static BeltOre beltOre = new BeltOre();
+    /** old_stations.csv: entity id or tag of a station -> its conditions. */
+    private static final Map<String, List<String>> oldStations = new LinkedHashMap<>();
 
     public static void load() throws Exception {
         boolean aotd = Unlocks.aotd();
@@ -133,6 +138,19 @@ public final class DtiData {
         Map<String, String> broker = new HashMap<>();
         for (Map<String, String> r : rows("id", "broker_texts.csv")) broker.put(r.get("id"), r.get("text"));
         brokerTexts = new BrokerTexts(broker);
+        beltOre = BeltOre.fromRows(rows("rocks", "belt_ore.csv"), ResourceDepositsCondition.COMMODITY::containsKey,
+                (r, e) -> log.error("DTI: bad row in belt_ore.csv: " + r, e));
+        for (Map<String, String> r : rows("station", "old_stations.csv")) {
+            List<String> conditions = Cells.list(r.get("conditions"));
+            for (String c : conditions) {
+                if (Global.getSettings().getMarketConditionSpec(c) == null) {
+                    log.error("DTI: old_stations.csv row " + r.get("station") + " names an unknown condition '" + c + "'; the row is skipped");
+                    conditions = null;
+                    break;
+                }
+            }
+            if (conditions != null) oldStations.put(r.get("station"), conditions);
+        }
         changeable = Overview.changeable(projects.values(), suppressions.values());
         log.info("DTI: loaded " + structures.size() + " structures, " + projects.size() + " projects");
     }
@@ -199,6 +217,16 @@ public final class DtiData {
     /** The texts of the terraforming brokers (broker_texts.csv). */
     public static BrokerTexts brokerTexts() {
         return brokerTexts;
+    }
+
+    /** What a mining station gets from its belt (belt_ore.csv). */
+    static BeltOre beltOre() {
+        return beltOre;
+    }
+
+    /** What an old station's colony starts with, by the station's entity id or tag (old_stations.csv). */
+    static Map<String, List<String>> oldStations() {
+        return oldStations;
     }
 
     public static Ecology.Event ecologyEvent(String id) {

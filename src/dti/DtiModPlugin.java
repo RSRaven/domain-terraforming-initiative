@@ -24,6 +24,7 @@ public class DtiModPlugin extends BaseModPlugin {
         Planner.endFinished(ProjectsIntel.get());
         PlanetIntel.ensureAll();
         Global.getSector().addTransientScript(new CaptiveSun());
+        Global.getSector().registerPlugin(new AsteroidDialog());
         Global.getSector().addTransientScript(new Planner.Daily());
         // A save from before 0.5.5 picks its broker worlds here.
         Brokers.get();
@@ -46,7 +47,7 @@ public class DtiModPlugin extends BaseModPlugin {
 
     /**
      * The DTI tab of the AoTD research screen shows while at least one area is on. Each area's memory flag
-     * (the otherReq of its techs) is set while its switch is on.
+     * (the otherReq of its techs) is set while its switch is on; the tech of the stations has a flag of its own.
      */
     static final class TabSync implements LunaSettingsListener, EveryFrameScript {
         private boolean done;
@@ -60,6 +61,7 @@ public class DtiModPlugin extends BaseModPlugin {
                 memory.set(a.flag, on);
                 any |= on;
             }
+            memory.set(Stations.TECH_FLAG, Stations.researchable());
             AotdResearch.showTab(any);
             AotdResearch.relock();
             AotdResearch.teachItems();

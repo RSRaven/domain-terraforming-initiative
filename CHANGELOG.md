@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0
+
+- **Mining stations:** click an asteroid in a belt or a field to found one. It is a colony of size 3 with no planet and 100% hazard, with a Spaceport and Mining in its build queue. It costs 750,000 credits, 1,000 crew, 1,000 metals, 300 heavy machinery and 250 transplutonics.
+- **The ore follows the belt:** a small belt has moderate ore and sparse transplutonic ore, one with 150 rocks or more has abundant ore of both. You see it before you pay. The station takes the place of the asteroid. One mining station for each belt or field, whoever built it; a lost one frees its belt.
+- **Old stations:** an abandoned station, for example a colony that was lost, can be a colony again for half that price. Its cargo and ships stay in its storage, and a station that mined before gets its deposits back.
+- You choose the name of a station, new or old, as for a colony on a planet. You pay when you confirm it.
+- There is no terraforming on a station. Hydroponic Farms work there. The domes, the City Agrav Grid and the Impact Defense Grid need a planet.
+- **With AoTD:** one new tech, Orbital Construction, for both. It needs Hydroponic Agriculture and AoTD's Advanced Mining Equipment, and no terraforming tech.
+- **With TaSC:** both mods can bring an abandoned station back. Use the one you like, or turn DTI's off.
+- With Nexerelin and DIY Planets, the asteroid menu has the options of all mods and only one "Leave".
+- Two new LunaLib settings (Colony Development tab, on by default): **Mining stations** and **Old stations**. Off stops new ones only; your stations stay. With both off, the AoTD tech cannot be researched.
+- DTI has its own icon in the LunaLib settings list.
+- A console command: `dti_belts` lists the belts where your fleet is, with their ore.
+- Works with saves from 0.5.6.
+
 ## 0.5.6
 
 - **A new look for the DTI Planner:** the terraforming fund is on top of all three pages, and the help texts are now tooltips.

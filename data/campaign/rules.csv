@@ -40,3 +40,28 @@ dtiBrokerLeaveSel,DialogOptionSelected,$option == dtiBroker_leave,DtiBroker leav
 dtiBrokerBackSel,DialogOptionSelected,$option == dtiBroker_back,DtiBroker back,,,
 dtiBrokerVisitSel,DialogOptionSelected,$option == dtiBroker_visit,DtiBroker visit,,,
 dtiBrokerStockSel,DialogOptionSelected,$option == dtiBroker_stock,DtiBroker stock,,,
+dtiStationAsteroidOpen,OpenInteractionDialog,"$isAsteroid
+DtiStation canMine","ShowDefaultVisual
+PrintDescription 3
+FireAll PopulateOptions",Your $shipOrFleet approaches the asteroid.,,Mining stations: dti.rules.DtiStation. DIY Planets and Nexerelin open an asteroid with the same row
+dtiStationMineOption,PopulateOptions,"$isAsteroid
+DtiStation canMine",DtiStation mineMenu,,50:dtiStation_mine:Build a mining station,
+dtiStationMineSel,DialogOptionSelected,$option == dtiStation_mine,DtiStation minePrice,,,
+dtiStationMineYesSel,DialogOptionSelected,$option == dtiStation_mineYes,DtiStation mine,,,
+dtiStationOldOption,PopulateOptions,"$hasMarket
+$menuState == main
+DtiStation canRestore",DtiStation oldMenu,,21:dtiStation_old:Restore the station,Abandoned stations
+dtiStationOldSel,DialogOptionSelected,$option == dtiStation_old,DtiStation oldPrice,,,
+dtiStationOldYesSel,DialogOptionSelected,$option == dtiStation_oldYes,DtiStation restore,,,
+dtiStationOldExtendedOpen,OpenInteractionDialog,"$global.extendedMode score:200
+$abandonedStation
+$faction.isNeutralFaction
+$player.locTag:theme_core
+DtiStation canRestore","ShowDefaultVisual
+PrintDescription 3
+DtiStation oldMenu","Your $shipOrFleet approaches the abandoned station.
+
+Anything you left here would be gone by the time you returned. A crew that stays is another matter.","dtiStation_oldLeave:Restore the station
+defaultLeave:Leave","The game's extended mode shows no menu at an abandoned station of the core worlds (abandonedStationDisallowUseExt)"
+dtiStationOldExtendedSel,DialogOptionSelected,$option == dtiStation_oldLeave,DtiStation oldPriceLeave,,,
+dtiStationBackSel,DialogOptionSelected,$option == dtiStation_back,DtiStation back,,,

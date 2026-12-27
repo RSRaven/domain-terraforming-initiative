@@ -1,0 +1,5 @@
+rocks,ore,rareOre
+0,ore_moderate,rare_ore_sparse
+50,ore_moderate,rare_ore_moderate
+100,ore_abundant,rare_ore_moderate
+150,ore_abundant,rare_ore_abundant
