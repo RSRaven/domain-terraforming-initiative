@@ -1,8 +1,11 @@
 package dti;
 
+import com.fs.starfarer.api.campaign.AsteroidAPI;
 import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
 import com.fs.starfarer.api.campaign.CampaignTerrainPlugin;
 import com.fs.starfarer.api.campaign.LocationAPI;
+import com.fs.starfarer.api.campaign.PlanetAPI;
+import com.fs.starfarer.api.campaign.RingBandAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.MarketConditionAPI;
@@ -12,8 +15,11 @@ import com.fs.starfarer.api.impl.campaign.ids.Commodities;
 import com.fs.starfarer.api.impl.campaign.ids.Tags;
 import com.fs.starfarer.api.impl.campaign.terrain.AsteroidBeltTerrainPlugin;
 import com.fs.starfarer.api.impl.campaign.terrain.AsteroidFieldTerrainPlugin;
+import com.fs.starfarer.api.impl.campaign.terrain.BaseRingTerrain;
+import com.fs.starfarer.api.impl.campaign.terrain.RingSystemTerrainPlugin;
 import com.fs.starfarer.api.util.Misc;
 import dti.logic.BeltOre;
+import dti.logic.NewWorld;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +59,16 @@ public final class Belt {
         return terrain instanceof AsteroidFieldTerrainPlugin;
     }
 
+    /** What the belt circles: a star, a planet or the middle of two stars. The same for a field; null for one that stands still. */
+    SectorEntityToken center() {
+        return entity().getOrbitFocus();
+    }
+
+    /** The radius of the middle of a belt; not for a field. */
+    float middle() {
+        return terrain.params.middleRadius;
+    }
+
     /** As the player reads it. */
     public String kind() {
         return field() ? "asteroid field" : "asteroid belt";
@@ -90,10 +106,45 @@ public final class Belt {
      * station has none.
      */
     public SectorEntityToken station() {
+        List<SectorEntityToken> all = stations();
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    /** All its live mining stations: other mods can put more than one in a belt. */
+    public List<SectorEntityToken> stations() {
+        List<SectorEntityToken> out = new ArrayList<>();
         for (SectorEntityToken e : entity().getContainingLocation().getEntitiesWithTag(Tags.STATION)) {
-            if (mines(e.getMarket()) && holds(e)) return e;
+            if (mines(e.getMarket()) && holds(e)) out.add(e);
         }
-        return null;
+        return out;
+    }
+
+    /**
+     * Takes the whole belt away: its terrain, its rocks and the rings drawn in it; its mining stations lose their ore, also
+     * the lost ones that can come back. What circled a field circles the new world from now on.
+     */
+    void vanish(PlanetAPI world) {
+        LocationAPI location = entity().getContainingLocation();
+        for (SectorEntityToken e : location.getEntitiesWithTag(Tags.STATION)) if (holds(e)) Stations.loseOre(e);
+        List<Float> others = new ArrayList<>();
+        for (CampaignTerrainAPI t : location.getTerrainCopy()) {
+            if (!(t.getPlugin() instanceof RingSystemTerrainPlugin || t.getPlugin() instanceof AsteroidBeltTerrainPlugin) || t.getPlugin() == terrain || t.getPlugin() instanceof AsteroidFieldTerrainPlugin) continue;
+            BaseRingTerrain.RingParams ring = ((BaseRingTerrain) t.getPlugin()).getRingParams();
+            if (ring != null && t.getOrbitFocus() == center()) others.add(ring.middleRadius);
+        }
+        for (SectorEntityToken a : new ArrayList<>(location.getAsteroids())) if (a.getOrbitFocus() == entity()) location.removeEntity(a);
+        for (SectorEntityToken e : new ArrayList<>(location.getAllEntities())) {
+            if (e instanceof RingBandAPI) {
+                RingBandAPI ring = (RingBandAPI) e;
+                if (ring.getFocus() == entity() || !field() && ring.getFocus() == center() && NewWorld.ofBelt(ring.getMiddleRadius(), middle(), terrain.params.bandWidthInEngine, others)) location.removeEntity(e);
+            } else if (e.getOrbitFocus() == entity() && !(e instanceof AsteroidAPI)) {
+                SectorEntityToken focus = field() || center() == null ? world : center();
+                float apart = Misc.getDistance(focus, e);
+                if (focus == world) apart = Math.max(apart, world.getRadius() + e.getRadius() + Demiurge.GAP);
+                e.setCircularOrbitPointingDown(focus, Misc.getAngleInDegreesStrict(focus.getLocation(), e.getLocation()), apart, e.getCircularOrbitPeriod());
+            }
+        }
+        location.removeEntity(entity());
     }
 
     /**
@@ -115,10 +166,13 @@ public final class Belt {
     }
 
     static boolean hasOre(List<String> conditions) {
-        for (String c : conditions) {
-            String good = ResourceDepositsCondition.COMMODITY.get(c);
-            if (Commodities.ORE.equals(good) || Commodities.RARE_ORE.equals(good)) return true;
-        }
+        for (String c : conditions) if (isOre(c)) return true;
         return false;
+    }
+
+    /** Ore or transplutonic ore: what a belt gives. */
+    static boolean isOre(String condition) {
+        String good = ResourceDepositsCondition.COMMODITY.get(condition);
+        return Commodities.ORE.equals(good) || Commodities.RARE_ORE.equals(good);
     }
 }

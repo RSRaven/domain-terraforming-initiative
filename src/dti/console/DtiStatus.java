@@ -47,7 +47,7 @@ public class DtiStatus implements BaseCommand {
                 }
                 DtiData.Project project = p.project();
                 sb.append(p.state().name().toLowerCase().replace('_', ' '))
-                        .append(" | ").append(project == null ? "?" : Terraform.conditionName(project.subject()))
+                        .append(" | ").append(project == null ? "?" : ProjectStructure.subjectName(project))
                         .append(p.repeat() ? " | step " + p.step() : "")
                         .append(" | ").append(String.format("%.1f / %.0f days (%d%%)", p.progress(), p.totalDays(), (int) (100 * p.progress() / p.totalDays())))
                         .append(" | speed ").append((int) (p.speed() * 100)).append('%')

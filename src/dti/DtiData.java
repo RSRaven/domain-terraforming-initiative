@@ -84,6 +84,8 @@ public final class DtiData {
     /** broker_texts.csv: the texts of the terraforming brokers. */
     private static BrokerTexts brokerTexts = new BrokerTexts(Collections.<String, String>emptyMap());
     private static BeltOre beltOre = new BeltOre();
+    /** hypershunt_stars.csv: the star types a hypershunt can stand at. */
+    private static final Set<String> hypershuntStars = new LinkedHashSet<>();
     /** old_stations.csv: entity id or tag of a station -> its conditions. */
     private static final Map<String, List<String>> oldStations = new LinkedHashMap<>();
 
@@ -140,6 +142,7 @@ public final class DtiData {
         brokerTexts = new BrokerTexts(broker);
         beltOre = BeltOre.fromRows(rows("rocks", "belt_ore.csv"), ResourceDepositsCondition.COMMODITY::containsKey,
                 (r, e) -> log.error("DTI: bad row in belt_ore.csv: " + r, e));
+        for (Map<String, String> r : rows("star", "hypershunt_stars.csv")) hypershuntStars.add(r.get("star"));
         for (Map<String, String> r : rows("station", "old_stations.csv")) {
             List<String> conditions = Cells.list(r.get("conditions"));
             for (String c : conditions) {
@@ -222,6 +225,11 @@ public final class DtiData {
     /** What a mining station gets from its belt (belt_ore.csv). */
     static BeltOre beltOre() {
         return beltOre;
+    }
+
+    /** The star types (planets.json ids) a hypershunt can stand at (hypershunt_stars.csv). */
+    static Set<String> hypershuntStars() {
+        return hypershuntStars;
     }
 
     /** What an old station's colony starts with, by the station's entity id or tag (old_stations.csv). */

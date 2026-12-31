@@ -36,3 +36,5 @@ dti_impact_defense_grid,,dti_tech_impact_interdiction,dti_enable_impact_grid,,,c
 dti_hydroponic_farms,,dti_tech_hydroponics,dti_enable_hydroponics,,,colony,,,
 dti_kerogen_culture,,dti_tech_soil,dti_enable_organics,,,,TRUE,,seed_vault
 dti_plankton_bloom,,dti_tech_marine,dti_enable_organics,,,,TRUE,,seed_vault
+dti_sunbreach_forge,,dti_tech_hypershunt_construction,dti_enable_hypershunt,,,colony,,,
+dti_orbital_habitat,,dti_tech_orbital_habitation,dti_enable_orbital_habitat,,,colony,,,

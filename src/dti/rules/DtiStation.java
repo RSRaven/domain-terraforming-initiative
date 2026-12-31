@@ -96,7 +96,7 @@ public class DtiStation extends BaseCommandPlugin {
         }
     }
 
-    /** What the belt gives, on the option and in the text, and one way out of a menu that other mods fill too. */
+    /** What the belt gives, on the option and in the text. */
     private static void mineMenu(InteractionDialogAPI dialog, Belt belt) {
         BeltOre.Step s = belt.ore();
         Color h = Misc.getHighlightColor();
@@ -115,6 +115,11 @@ public class DtiStation extends BaseCommandPlugin {
             options.setTooltipHighlights("dtiStation_mine", Misc.getDGSCredits(StationPrice.MINING.credits), ores[0], ores[1], rares[0], rares[1]);
             options.setTooltipHighlightColors("dtiStation_mine", h, h, h, h, h);
         }
+        oneLeave(options);
+    }
+
+    /** One way out at the end of the menu of an asteroid, whatever options are in it. Works again on a menu that it already did. */
+    static void oneLeave(OptionPanelAPI options) {
         // The game places a new option below the last one that was added, also when that one is gone: then the panel is broken,
         // and the game stops when it shows the dialog. So the last one stays until the new Leave stands below it.
         options.addOption("", LAST);

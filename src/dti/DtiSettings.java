@@ -34,6 +34,12 @@ public final class DtiSettings {
         return v == null ? "keep" : v.trim().toLowerCase();
     }
 
+    /** The ore of a planet that a Demiurge makes is rolled, not taken from the belt. */
+    static boolean randomOre() {
+        String v = LunaSettings.getString(DtiData.MOD_ID, "dti_planetOre");
+        return v != null && v.trim().equalsIgnoreCase("random");
+    }
+
     /** The project rules: the settings, then the research bonus. */
     public static ProjectClock.Rules rules() {
         ProjectClock.Rules r = new ProjectClock.Rules();

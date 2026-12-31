@@ -1,0 +1,6 @@
+{
+	# One of these stands in hyperspace. It draws the ranges of the hypershunts on the sector map and does nothing else.
+	"dti_hypershunt_ranges":{
+		"plugin":"dti.RangesTerrain",
+	},
+}

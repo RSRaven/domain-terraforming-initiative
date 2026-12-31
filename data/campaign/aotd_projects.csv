@@ -1,0 +1,2 @@
+id,name,description,stageWeight,iconData,tags,rewards,plugin,modID
+dti_demiurge_project,Demiurge Construction,"An Eridani-Utopia design from before the Collapse: a ring of gravity engines that presses a whole asteroid belt into one planet. The ship is used up with the work. The finished ship waits in the storage of your production gathering point.","dti_demiurge_stage_1:20,dti_demiurge_stage_2:20,dti_demiurge_stage_3:20",dti_demiurge:SHIP:500,"ship,ship_engineering,repeatable",dti_demiurge:SHIP:1,dti.aotd.DemiurgeProject,domain_terraforming

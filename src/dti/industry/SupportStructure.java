@@ -128,6 +128,11 @@ public class SupportStructure extends BaseIndustry {
 
     // ---- tooltip ----
 
+    /** The tooltip says "they": the domes. */
+    protected boolean plural() {
+        return false;
+    }
+
     /** The names of these conditions: "High Gravity, Low Gravity". */
     static String names(Set<String> conditions) {
         List<String> out = new ArrayList<>();
@@ -141,13 +146,13 @@ public class SupportStructure extends BaseIndustry {
         // An example market (AoTD's research screen, the Codex) has none of them: it shows the whole list.
         Set<String> here = Terraform.example(market) ? list : Support.targets(list, Terraform.conditionIds(market));
         if (Terraform.example(market) || mode == IndustryTooltipMode.ADD_INDUSTRY || isBuilding()) {
-            tooltip.addPara("While it stands, these conditions have no effect: %s.", 10f, Misc.getHighlightColor(), names(here));
+            tooltip.addPara((plural() ? "While they stand" : "While it stands") + ", these conditions have no effect: %s.", 10f, Misc.getHighlightColor(), names(here));
             return;
         }
         if (!works() && isFunctional()) {
             tooltip.addPara("It does nothing now: it works only together with the domes (Domed, Sky or Seafloor Cities). Its upkeep goes on.", 10f, Misc.getNegativeHighlightColor());
         } else if (here.isEmpty()) {
-            tooltip.addPara("It has nothing to stop now: the colony has none of these conditions: %s. Its upkeep goes on.", 10f, Misc.getNegativeHighlightColor(), names(list));
+            tooltip.addPara((plural() ? "They have" : "It has") + " nothing to stop now: the colony has none of these conditions: %s. " + (plural() ? "Their" : "Its") + " upkeep goes on.", 10f, Misc.getNegativeHighlightColor(), names(list));
         } else if (works()) {
             tooltip.addPara("These conditions have no effect: %s.", 10f, Misc.getHighlightColor(), names(here));
         }

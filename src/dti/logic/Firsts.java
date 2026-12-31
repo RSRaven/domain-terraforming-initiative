@@ -10,6 +10,8 @@ import java.util.Set;
  */
 public final class Firsts {
     public static final String FIRST_STEP = "dti_firstStep", SECOND_TERRA = "dti_secondTerra", UTOPIA = "dti_utopia", BREADBASKET = "dti_breadbasket";
+    /** Not from a project: a Demiurge made a planet. */
+    public static final String FROM_DUST = "dti_fromDust";
 
     private Firsts() {
     }

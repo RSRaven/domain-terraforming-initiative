@@ -3,3 +3,4 @@ dti_firstStep,World Shaper,Finished a terraforming project.,,dti.achievements.Dt
 dti_secondTerra,Second Terra,Made a terran world.,,dti.achievements.DtiAchievement,,VISIBLE,RARE
 dti_utopia,Utopia,Made a terran world with a mild climate.,,dti.achievements.DtiAchievement,,SPOILER,EPIC
 dti_breadbasket,Breadbasket,Brought a world to Bountiful Farmland or Abundant Marine Life.,,dti.achievements.DtiAchievement,,SPOILER,RARE
+dti_fromDust,From Dust,Made a planet from an asteroid belt.,,dti.achievements.DtiAchievement,,SPOILER,LEGENDARY

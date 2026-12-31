@@ -1,6 +1,7 @@
 package dti;
 
 import com.fs.starfarer.api.Global;
+import com.fs.starfarer.api.campaign.CampaignTerrainAPI;
 import com.fs.starfarer.api.campaign.PlanetAPI;
 import com.fs.starfarer.api.campaign.PlanetSpecAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
@@ -9,6 +10,8 @@ import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
 import com.fs.starfarer.api.campaign.econ.MarketConditionAPI;
 import com.fs.starfarer.api.characters.MarketConditionSpecAPI;
+import com.fs.starfarer.api.combat.MutableStat;
+import com.fs.starfarer.api.impl.campaign.econ.ResourceDepositsCondition;
 import com.fs.starfarer.api.impl.campaign.econ.impl.ConstructionQueue.ConstructionQueueItem;
 import com.fs.starfarer.api.impl.campaign.econ.impl.Farming;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
@@ -24,6 +27,7 @@ import com.fs.starfarer.api.util.Misc;
 import dti.industry.SupportStructure;
 import dti.logic.Farmland;
 import dti.logic.FoodBuildings;
+import dti.logic.OrbitRoom;
 import dti.logic.TypeLadder;
 
 import java.util.ArrayList;
@@ -84,8 +88,33 @@ public final class Terraform {
             Global.getLogger(Terraform.class).warn("DTI: refused to remove protected condition " + id + " on " + market.getId());
             return false;
         }
+        for (MarketConditionAPI c : market.getConditions()) {
+            if (c.getId().equals(id)) takeOutSupply(market, c);
+        }
         market.removeCondition(id);
         return true;
+    }
+
+    /**
+     * Takes what a deposit or farmland supplies out of the colony's industries. ResourceDepositsCondition puts it there
+     * under its own two ids, and its unapply leaves it: the industry would go on until the next load. The bonus of an AI
+     * core or an improvement (BaseIndustry's "ind_sb") goes when nothing else supplies that good. The industry's item, such as
+     * a Mantle Bore, is nothing else: it only adds to a deposit, and stops by itself.
+     */
+    private static void takeOutSupply(MarketAPI market, MarketConditionAPI condition) {
+        String good = ResourceDepositsCondition.COMMODITY.get(condition.getId()), mod = condition.getIdForPluginModifications();
+        if (good == null) return;
+        for (Industry i : market.getIndustries()) {
+            MutableStat supply = i.getSupply(good).getQuantity();
+            supply.unmodifyFlat(mod + "_0");
+            supply.unmodifyFlat(mod + "_1");
+            String item = i.getSpecialItem() == null ? "" : i.getSpecialItem().getId();
+            boolean other = false;
+            for (MutableStat.StatMod m : supply.getFlatMods().values()) {
+                if (!"ind_sb".equals(m.source) && !item.equals(m.source) && m.value > 0) other = true;
+            }
+            if (!other) supply.unmodifyFlat("ind_sb");
+        }
     }
 
     /** The one place where DTI adds a condition. It is marked surveyed, so the player sees it at once. */
@@ -283,10 +312,16 @@ public final class Terraform {
         if (f != Farmland.NONE && !cs.contains(f.condition())) addCondition(market, f.condition());
     }
 
+    /** The radius of a vanilla shade or mirror (custom_entities.json). */
+    private static final float ORBIT_SIZE = 36f;
+    /** A Captive Sun with the bright half of its halo; the halo fades out at 5.12 times the star's radius of 25. */
+    private static final float SUN_SIZE = 65f;
+
     /**
      * Vanilla stellar shades or mirrors, or a small star (the Captive Sun, an entity type that starts with "star_"), in
      * orbit, placed when the project starts and kept as a monument when it ends: not clickable, no tooltip, no effect on
-     * the colony. {@link CaptiveSun} lights the planet from its star. Shades go on the star side, the others behind. They circle the planet as fast as the body that circles the star
+     * the colony. {@link CaptiveSun} lights the planet from its star. Shades go on the star side, the others behind,
+     * turned a little when something is there already. They circle the planet as fast as the body that circles the star
      * (the planet, or its gas giant for a moon), so they keep their place. A moon's own orbit adds a few degrees of drift.
      */
     public static List<SectorEntityToken> addOrbitObjects(MarketAPI market, String entityType, int count) {
@@ -301,8 +336,11 @@ public final class Terraform {
         float period = body.getCircularOrbitPeriod() > 0 ? body.getCircularOrbitPeriod() : radius / 10f;
         float toStar = star == null ? 0f : Misc.getAngleInDegrees(planet.getLocation(), star.getLocation());
         float base = toStar + (Entities.STELLAR_SHADE.equals(entityType) ? 0f : 180f);
-        for (int i = 0; i < count; i++) {
-            float angle = base + (i - (count - 1) / 2f) * 30f;
+        float[] angles = new float[count];
+        for (int i = 0; i < count; i++) angles[i] = base + (i - (count - 1) / 2f) * 30f;
+        int turn = OrbitRoom.turn(angles, radius, entityType.startsWith("star_") ? SUN_SIZE : ORBIT_SIZE, around(planet, period));
+        for (float a : angles) {
+            float angle = a + turn;
             if (entityType.startsWith("star_")) {
                 out.add(CaptiveSun.add(planet, entityType, angle, radius, period));
                 continue;
@@ -312,6 +350,17 @@ public final class Terraform {
             e.addTag(Tags.NON_CLICKABLE);
             e.addTag(Tags.NO_ENTITY_TOOLTIP);
             out.add(e);
+        }
+        return out;
+    }
+
+    /** What circles the planet as fast as this, for {@link OrbitRoom}. What has another speed comes by anywhere, so it does not count. */
+    private static List<float[]> around(SectorEntityToken planet, float period) {
+        List<float[]> out = new ArrayList<>();
+        for (SectorEntityToken e : planet.getContainingLocation().getAllEntities()) {
+            // A terrain, such as a magnetic field, is as big as its whole area.
+            if (e.getOrbitFocus() != planet || e instanceof CampaignTerrainAPI || Math.abs(e.getCircularOrbitPeriod() - period) > 0.01f * period) continue;
+            out.add(new float[]{e.getCircularOrbitAngle(), e.getCircularOrbitRadius(), e.hasTag(CaptiveSun.TAG) ? SUN_SIZE : e.getRadius()});
         }
         return out;
     }

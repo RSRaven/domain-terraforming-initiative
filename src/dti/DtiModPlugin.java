@@ -26,10 +26,13 @@ public class DtiModPlugin extends BaseModPlugin {
         Global.getSector().addTransientScript(new CaptiveSun());
         Global.getSector().registerPlugin(new AsteroidDialog());
         Global.getSector().addTransientScript(new Planner.Daily());
+        RangesTerrain.ensure();
+        Global.getSector().addTransientScript(new RangesButton());
         // A save from before 0.5.5 picks its broker worlds here.
         Brokers.get();
         Global.getSector().addTransientScript(new Brokers.Daily());
         Planner.forget();
+        Demiurge.teach();
         if (!LunaSettings.hasSettingsListenerOfClass(Forget.class)) LunaSettings.addSettingsListener(new Forget());
         if (!Unlocks.aotd()) return;
         if (!LunaSettings.hasSettingsListenerOfClass(TabSync.class)) LunaSettings.addSettingsListener(new TabSync());
@@ -37,17 +40,19 @@ public class DtiModPlugin extends BaseModPlugin {
         Global.getSector().addTransientScript(new TabSync());
     }
 
-    /** A DTI setting changes what the planner's search can use: the kept results go. */
+    /** A DTI setting changes what the planner's search can use: the kept results go. It also can offer the Demiurge or take it back. */
     static final class Forget implements LunaSettingsListener {
         @Override
         public void settingsChanged(String modId) {
-            if (DtiData.MOD_ID.equals(modId)) Planner.forget();
+            if (!DtiData.MOD_ID.equals(modId)) return;
+            Planner.forget();
+            Demiurge.teach();
         }
     }
 
     /**
      * The DTI tab of the AoTD research screen shows while at least one area is on. Each area's memory flag
-     * (the otherReq of its techs) is set while its switch is on; the tech of the stations has a flag of its own.
+     * (the otherReq of its techs) is set while its switch is on; the techs of the stations and of the hypershunt have a flag of their own.
      */
     static final class TabSync implements LunaSettingsListener, EveryFrameScript {
         private boolean done;
@@ -62,6 +67,8 @@ public class DtiModPlugin extends BaseModPlugin {
                 any |= on;
             }
             memory.set(Stations.TECH_FLAG, Stations.researchable());
+            memory.set(Hypershunts.TECH_FLAG, Hypershunts.researchable());
+            memory.set(OrbitalHabitat.TECH_FLAG, OrbitalHabitat.researchable());
             AotdResearch.showTab(any);
             AotdResearch.relock();
             AotdResearch.teachItems();

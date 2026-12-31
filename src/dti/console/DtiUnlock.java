@@ -1,6 +1,7 @@
 package dti.console;
 
 import com.fs.starfarer.api.Global;
+import dti.Demiurge;
 import dti.Unlocks;
 import org.lazywizard.console.BaseCommand;
 import org.lazywizard.console.CommonStrings;
@@ -26,6 +27,8 @@ public class DtiUnlock implements BaseCommand {
         } else {
             return CommandResult.BAD_SYNTAX;
         }
+        // Custom production knows its ships by the faction, not by this flag.
+        Demiurge.teach();
         return CommandResult.SUCCESS;
     }
 }

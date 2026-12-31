@@ -1,3 +1,6 @@
 id,type,text1,text2,text3,text4,text5,notes
 dti_mining_station,CUSTOM,"Cutting decks, cargo holds and crew quarters, joined around one large asteroid. Tugs bring in rocks day and night. The cutters open them, and the ore goes straight into the holds of the next freighter.",,,,,
 dti_old_station,CUSTOM,"An old hull with a new crew. They sealed the worst cracks, started the reactor again and painted a new name over the old one. The corridors creak, and half of the decks wait for repair, but the docks are open.",,,,,
+dti_hypershunt_site,CUSTOM,"Girders and cooling rings hang close above the star. Tugs bring up new sections from the Sunbreach Forge, and the welders work short shifts behind heavy shields. One day the finished frame will draw its power straight from the corona.",,,,,
+dti_demiurge,SHIP,"A ring of gravity engines with a ship built around it. It pulls in the rocks of a whole belt and presses them together until they hold. The ship does not survive the work. Fly it to an asteroid of the belt to use it.",,,,,
+dti_spent_station,CUSTOM,"The belt this station was built for is gone. The cutting decks are quiet, and dust settles on the ore chutes. No tug brings a rock any more, but the hull is sound and the docks still work.",,,,,

@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.6.3
+
+- **Orbital Habitat:** a new Colony Development building. It costs 1,500,000 credits and takes 360 days. It puts stations around the planet for good: the colony can grow to size 7, its population grows faster (+5), and its Orbital Works make 1 more of each good.
+- **Where:** on a planet with a colony of size 6, once for each planet. When another mod has the size limit at 7 or more, it is not offered.
+- **With AoTD:** one new tech, Orbital Habitation. It needs Orbital Construction. The upgrades of Orbital Works get the +1 too. It does not work together with the Cryorevival Facility of AoTD.
+- **Domes:** Domed, Sky and Seafloor Cities can now be built only on a colony of size 3 to 5, and they always take 1 from the size limit. Domes that stand stay.
+- **Making a planet:** a shorter page, with the ore of the new planet and what it means for a mining station there.
+- **Captive Sun, mirrors and shades:** a new one now takes a free place in orbit and does not cover another one. Old ones stay where they are.
+- Two new LunaLib settings: **Orbital Habitat** (Colony Development tab, on by default), and **Making a planet: standing loss** (Terraforming tab, -200 by default, 0 for no loss).
+- Works with saves from 0.6.0.
+
+## 0.6.2
+
+- **Making a planet:** the Demiurge, a civilian capital ship, turns an asteroid belt or field into a new planet. Click an asteroid with the ship in your fleet, look at the ore, choose a name, and the planet is there at once. The ship and the belt are used up.
+- **The planet** is a bare rock world with no atmosphere, or a small moon when the belt is around a planet. Heat, cold and light follow its place in the system. It has the ore that a mining station would get there, and it is yours to settle and terraform.
+- **Without AoTD** the ship comes from custom production, for 1,500,000 credits. **With AoTD** it is a Black Site project, 3,000,000 credits and 150 days in three stages, and it opens with Planetary Synthesis.
+- **A mining station in the belt** loses its ore for good. The page warns you before you confirm. When the station belongs to another faction, that is an act of war.
+- Two new LunaLib settings (Terraforming tab): **Making a planet** (on by default) and **Making a planet: the ore** (from the belt, or random).
+- One new achievement with MagicLib.
+- Fix: when DTI took a deposit or farmland away, its supply stayed until the next load. Now it stops at once.
+- Works with saves from 0.6.0.
+
+## 0.6.1
+
+- **Build a hypershunt:** the Sunbreach Forge, a new Colony Development building, raises a coronal hypershunt at the star of its system. It costs 750,000 credits and takes 150 days to build. Then its project runs for 600 days and needs 5 metals, 4 heavy machinery and 4 transplutonics each month. With AoTD it also needs 2 Domain-grade machinery, 2 refined metal and 1 enriched transplutonics.
+- **Where:** at a blue giant, a blue supergiant, or three stars close together. One hypershunt for each system. Any colony in the system can hold the Forge, a mining station too.
+- A building site stands at the star from the first day. Its tooltip shows the progress.
+- **Without AoTD** the hypershunt works at once: colonies within 10 light-years use it with a Hypershunt Tap. It has no guards, and there is nothing to repair.
+- **With AoTD** the Forge builds the frame. Claim it at the star, then restore it with AoTD's own projects. One new tech, Hypershunt Construction. It needs Orbital Construction and AoTD's Megastructure Analysis, and no terraforming tech.
+- **On the sector map:** a circle shows how far each working hypershunt reaches that you know, whoever built it. With AoTD a small ring marks the systems with a working receiver. The **Hypershunts** button next to "Fuel range" hides and shows them.
+- Two new LunaLib settings (Colony Development tab, on by default): **Hypershunt** and **Hypershunt ranges on the map**. The first one off stops new Forges only.
+- With both station settings off, Orbital Construction can still be researched while Hypershunt is on.
+- For modders: `data/config/dti/hypershunt_stars.csv` lists the star types.
+- Works with saves from 0.6.0.
+
 ## 0.6.0
 
 - **Mining stations:** click an asteroid in a belt or a field to found one. It is a colony of size 3 with no planet and 100% hazard, with a Spaceport and Mining in its build queue. It costs 750,000 credits, 1,000 crew, 1,000 metals, 300 heavy machinery and 250 transplutonics.

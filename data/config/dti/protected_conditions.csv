@@ -17,3 +17,4 @@ tme_*,Terraforming Made Easy conditions
 cramped_quarters,TaSC station condition
 terraforming_controller,TaSC project state
 sprite_controller,TaSC graphics state
+dti_orbital_habitat,the Orbital Habitat stays for good

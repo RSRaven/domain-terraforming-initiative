@@ -16,13 +16,15 @@ import java.math.BigDecimal;
 /**
  * The domes: one building with three looks, Domed Cities, Sky Cities and Seafloor Cities.
  * The look follows the planet each time it applies. While the domes work: their list is suppressed, the colony's
- * maximum size is one less, its ground defense changes, and its Cryorevival Facility stays disrupted.
+ * maximum size is one less, its ground defense changes, and its Cryorevival Facility stays disrupted. Only a colony of size
+ * {@link #MIN_SIZE} to {@link #MAX_SIZE} can build them; domes that stand work at any size.
  */
 public class Domes extends SupportStructure {
     /** An AoTD Floating City is already a city in a gas giant's sky: no domes there. */
     static final String FLOATING_CITY = "aotd_floating_city";
     /** The Cryorevival Facility is disrupted this long, again every frame while the domes work. */
     static final float CRYO_DAYS = 2f;
+    static final int MIN_SIZE = 3, MAX_SIZE = 5;
 
     @Override
     public Support.By by() {
@@ -118,12 +120,41 @@ public class Domes extends SupportStructure {
         return !market.hasCondition(FLOATING_CITY) && super.offered();
     }
 
+    private boolean fits() {
+        return market.getSize() >= MIN_SIZE && market.getSize() <= MAX_SIZE;
+    }
+
+    @Override
+    public boolean isAvailableToBuild() {
+        return fits() && super.isAvailableToBuild();
+    }
+
+    /** Gray with the reason when only the size of the colony is against them. */
+    @Override
+    public boolean showWhenUnavailable() {
+        return !fits() && offered();
+    }
+
+    @Override
+    public String getUnavailableReason() {
+        return fits() ? super.getUnavailableReason() : "Only a colony of size " + MIN_SIZE + " to " + MAX_SIZE + " can build them.";
+    }
+
+    @Override
+    protected boolean plural() {
+        return true;
+    }
+
     @Override
     protected void addPostDescriptionSection(TooltipMakerAPI tooltip, IndustryTooltipMode mode) {
         super.addPostDescriptionSection(tooltip, mode);
         tooltip.addPara("While they stand: maximum colony size %s, ground defense %s.", 3f, Misc.getHighlightColor(),
                 "-1", "x" + BigDecimal.valueOf(defense()).movePointLeft(2).stripTrailingZeros().toPlainString());
         tooltip.addPara("They keep the colony's Cryorevival Facility disrupted, so it gives no growth.", 3f, Misc.getNegativeHighlightColor());
+        // A colony of another size shows it in red already, as the reason.
+        if (Terraform.example(market) || mode == IndustryTooltipMode.ADD_INDUSTRY && fits()) {
+            tooltip.addPara("Only a colony of size %s to %s can build them.", 3f, Misc.getHighlightColor(), "" + MIN_SIZE, "" + MAX_SIZE);
+        }
         // An example market shows the Domed Cities look; the other two follow the planet.
         if (Terraform.example(market)) {
             tooltip.addPara("On a gas giant they are Sky Cities, with the same effects.", 10f);

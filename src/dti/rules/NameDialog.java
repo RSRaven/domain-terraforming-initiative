@@ -18,7 +18,7 @@ import org.lwjgl.input.Keyboard;
 import java.util.function.Consumer;
 
 /**
- * Asks for the name of a new colony, as the base game does before it founds one on a planet: a name to start with,
+ * Asks for the name of a new colony or planet, as the base game does before it founds one on a planet: a name to start with,
  * Generate name, Confirm and Cancel. Nothing happens before Confirm. The base game's own dialog is not in its API, and in
  * showCustomDialog the space bar presses Confirm.
  */
@@ -27,7 +27,7 @@ final class NameDialog extends BaseCustomUIPanelPlugin implements CustomVisualDi
     private static final String CONFIRM = "confirm", CANCEL = "cancel", GENERATE = "generate";
     private static final float BUTTON_W = 125f, BUTTON_H = 25f;
 
-    private final String suggested;
+    private final String label, note, suggested;
     private final Consumer<String> named;
     private DialogCallbacks callbacks;
     private TextFieldAPI field;
@@ -35,31 +35,37 @@ final class NameDialog extends BaseCustomUIPanelPlugin implements CustomVisualDi
     /** The confirmed name; null while the dialog is open and after Cancel. */
     private String name;
 
-    private NameDialog(String suggested, Consumer<String> named) {
+    private NameDialog(String label, String note, String suggested, Consumer<String> named) {
+        this.label = label;
+        this.note = note;
         this.suggested = suggested;
         this.named = named;
     }
 
-    /** Runs {@code named} with the name when the player confirms one; not at all when the player cancels. */
+    /** For a new colony. Runs {@code named} with the name when the player confirms one; not at all when the player cancels. */
     static void show(InteractionDialogAPI dialog, String suggested, Consumer<String> named) {
-        dialog.showCustomVisualDialog(WIDTH, HEIGHT, new NameDialog(suggested, named));
+        show(dialog, "Colony name:", "You can change it later: click the name on the colony screen.", suggested, named);
+    }
+
+    static void show(InteractionDialogAPI dialog, String label, String note, String suggested, Consumer<String> named) {
+        dialog.showCustomVisualDialog(WIDTH, HEIGHT, new NameDialog(label, note, suggested, named));
     }
 
     @Override
     public void init(CustomPanelAPI panel, DialogCallbacks callbacks) {
         this.callbacks = callbacks;
-        TooltipMakerAPI label = panel.createUIElement(140f, 28f, false);
-        label.setParaFont(Fonts.INSIGNIA_LARGE);
-        label.addPara("Colony name:", Misc.getBasePlayerColor(), 4f);
-        panel.addUIElement(label).inTL(5f, 12f);
+        TooltipMakerAPI title = panel.createUIElement(140f, 28f, false);
+        title.setParaFont(Fonts.INSIGNIA_LARGE);
+        title.addPara(label, Misc.getBasePlayerColor(), 4f);
+        panel.addUIElement(title).inTL(5f, 12f);
         TooltipMakerAPI input = panel.createUIElement(360f, 28f, false);
         field = input.addTextField(350f, 28f, Fonts.INSIGNIA_LARGE, 0f);
         field.setText(suggested);
         field.grabFocus(false);
         panel.addUIElement(input).inTL(145f, 12f);
-        TooltipMakerAPI note = panel.createUIElement(WIDTH - 10f, 20f, false);
-        note.addPara("You can change it later: click the name on the colony screen.", Misc.getGrayColor(), 0f);
-        panel.addUIElement(note).inTL(5f, 58f);
+        TooltipMakerAPI below = panel.createUIElement(WIDTH - 10f, 20f, false);
+        below.addPara(note, Misc.getGrayColor(), 0f);
+        panel.addUIElement(below).inTL(5f, 58f);
         float y = HEIGHT - BUTTON_H - 10f;
         button(panel, "Generate name", GENERATE, BUTTON_W + 50f, 10f, y);
         // While the field has the focus it takes the first Enter or Escape itself.

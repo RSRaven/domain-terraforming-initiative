@@ -579,7 +579,7 @@ public class ProjectsIntel extends BaseIntelPlugin {
                     // A ladder marker (the Comet Shepherd, the Hydrosphere Extractor) has no name for the player: the type after, as in the tooltip.
                     String type = p.typeAfter(project);
                     r.work = type == null ? "No type change" : "To " + Terraform.typeName(type);
-                } else r.work = Terraform.conditionName(project.subject());
+                } else r.work = ProjectStructure.subjectName(project);
                 r.percent = (int) (100f * p.progress() / p.totalDays());
                 List<String> names = new ArrayList<>();
                 for (Pair<String, Integer> d : p.getAllDeficit()) names.add(d.two + " " + Global.getSettings().getCommoditySpec(d.one).getLowerCaseName());

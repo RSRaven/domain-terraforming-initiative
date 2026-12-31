@@ -4,7 +4,9 @@ import com.fs.starfarer.api.Global;
 import com.fs.starfarer.api.campaign.CargoAPI;
 import com.fs.starfarer.api.campaign.SectorEntityToken;
 import com.fs.starfarer.api.campaign.StarSystemAPI;
+import com.fs.starfarer.api.campaign.econ.Industry;
 import com.fs.starfarer.api.campaign.econ.MarketAPI;
+import com.fs.starfarer.api.campaign.econ.MarketConditionAPI;
 import com.fs.starfarer.api.impl.campaign.econ.ResourceDepositsCondition;
 import com.fs.starfarer.api.impl.campaign.ids.Conditions;
 import com.fs.starfarer.api.impl.campaign.ids.Factions;
@@ -18,6 +20,7 @@ import dti.logic.BeltOre;
 import dti.logic.Cells;
 import dti.logic.StationPrice;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -29,14 +32,14 @@ public final class Stations {
 
     /** In the memory of a station DTI founded: the id of its belt's terrain, and its deposits (condition ids, by comma). */
     static final String BELT = "$dti_belt", DEPOSITS = "$dti_deposits";
-    /** The AoTD tech of both kinds of stations. */
+    /** The AoTD tech of both kinds of stations; the techs of the hypershunt and the Orbital Habitat need it. */
     static final String TECH = "dti_tech_orbital_construction";
     /** The two switches (LunaSettings.csv). */
     static final String MINING_ON = "dti_enable_mining_stations", OLD_ON = "dti_enable_old_stations";
     /** Set in the sector memory while the tech gives something: the otherReq of its row in aotd_tech_options.csv. */
     static final String TECH_FLAG = "$dti_stationsOn";
     /** Their descriptions (descriptions.csv). */
-    static final String MINING_TEXT = "dti_mining_station", OLD_TEXT = "dti_old_station";
+    static final String MINING_TEXT = "dti_mining_station", OLD_TEXT = "dti_old_station", SPENT_TEXT = "dti_spent_station";
     /** The size of a new station colony. */
     public static final int SIZE = 3;
 
@@ -50,9 +53,10 @@ public final class Stations {
         return DtiSettings.on(Area.COLONY.setting) && DtiSettings.on(setting) && Unlocks.tech(TECH);
     }
 
-    /** The tech can be researched: at least one of the two kinds of stations is on. */
+    /** The tech can be researched: one of the two kinds of stations is on, or the hypershunt or the Orbital Habitat, whose techs need this one. */
     static boolean researchable() {
-        return DtiSettings.on(Area.COLONY.setting) && (DtiSettings.on(MINING_ON) || DtiSettings.on(OLD_ON));
+        return DtiSettings.on(Area.COLONY.setting) && (DtiSettings.on(MINING_ON) || DtiSettings.on(OLD_ON) || DtiSettings.on(Hypershunts.ON)
+                || DtiSettings.on(OrbitalHabitat.ON));
     }
 
     /** The belt whose menu this rock opens, or null: mining stations are off or not researched, or the rock has no belt. */
@@ -69,7 +73,7 @@ public final class Stations {
         return unreachable(belt.entity().getStarSystem());
     }
 
-    private static String unreachable(StarSystemAPI system) {
+    static String unreachable(StarSystemAPI system) {
         return system == null || system.getJumpPoints().isEmpty() || system.hasTag(Tags.SYSTEM_ABYSSAL) ? "No trade fleet can reach this system." : null;
     }
 
@@ -147,11 +151,32 @@ public final class Stations {
         station.getMemoryWithoutUpdate().unset("$abandonedStation");
         station.setInteractionImage("illustrations", "orbital_construction");
         // Its own text may say that it is abandoned.
-        station.setCustomDescriptionId(station.getMemoryWithoutUpdate().contains(DEPOSITS) ? MINING_TEXT : OLD_TEXT);
+        station.setCustomDescriptionId(!station.getMemoryWithoutUpdate().contains(DEPOSITS) ? OLD_TEXT : Belt.hasOre(deposits(station)) ? MINING_TEXT : SPENT_TEXT);
         station.setName(name);
         colony(station, deposits(station));
         if (stored != null) Misc.getStorageCargo(station.getMarket()).addAll(stored, true);
         return true;
+    }
+
+    /**
+     * The belt of this station is gone, and its ore for good; the station stays what it is. The orbital station of a colony
+     * on a planet has the planet's own market: that ore is the planet's, not the belt's.
+     */
+    static void loseOre(SectorEntityToken station) {
+        MarketAPI market = station.getMarket();
+        if (market != null && market.getPlanetEntity() == null) {
+            List<String> ids = new ArrayList<>();
+            for (MarketConditionAPI c : market.getConditions()) ids.add(c.getId());
+            for (String id : ids) if (Belt.isOre(id)) Terraform.removeCondition(market, id);
+            // A Mantle Bore supplies without its ore until its industry is applied again.
+            for (Industry i : market.getIndustries()) i.reapply();
+        }
+        // A station DTI founded: this is what it would come back with.
+        if (!station.getMemoryWithoutUpdate().contains(DEPOSITS)) return;
+        List<String> kept = new ArrayList<>();
+        for (String d : deposits(station)) if (!Belt.isOre(d)) kept.add(d);
+        station.getMemoryWithoutUpdate().set(DEPOSITS, String.join(",", kept));
+        station.setCustomDescriptionId(SPENT_TEXT);
     }
 
     private static void pay(StationPrice price) {

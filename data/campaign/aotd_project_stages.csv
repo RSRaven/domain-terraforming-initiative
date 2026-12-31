@@ -1,0 +1,4 @@
+id,name,stageDays,stageCostGP,stageCostCredits,stageCostOther,lineRenderMode,lineOriginMode,uiCordOfStageComponent,uiCordsOfPointsOnHologram
+dti_demiurge_stage_1,Ring Frame,50,"ships:2500,advanced_components:600",1000000,,STEPPED,HORIZONTAL,"100,380","640,690"
+dti_demiurge_stage_2,Gravity Engines,50,"domain_heavy_machinery:400,advanced_components:1500",1000000,,STEPPED,HORIZONTAL,"920,600","760,690"
+dti_demiurge_stage_3,Hull and Drive,50,"ships:3000,domain_heavy_machinery:200",1000000,,STEPPED,HORIZONTAL,"100,700","700,880"

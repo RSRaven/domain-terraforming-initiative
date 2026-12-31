@@ -10,11 +10,16 @@ public class ProjectRow {
     /** A structure in repeat mode stops after this many steps, so rows that undo each other cannot loop. */
     public static final int MAX_STEPS = 10;
 
+    /** The builds column: the row raises a hypershunt at the star of the system, and changes no condition. */
+    public static final String HYPERSHUNT = "hypershunt";
+
     public final String id, structure;
     /** Removed at the end; blank when the row only adds. */
     public final String condition;
     /** Added at the end; blank when the row only removes. */
     public final String adds;
+    /** What it builds outside the colony ({@link #HYPERSHUNT}); blank when it works on a condition. */
+    public final String builds;
     /** Also removed at the end, those the planet has; the row does not need them (the Atmospheric Siphon). */
     public final List<String> removes;
     /** Archetypes it runs on; empty = any. */
@@ -34,7 +39,10 @@ public class ProjectRow {
         structure = cell(r, "structure");
         condition = cell(r, "condition");
         adds = cell(r, "adds");
-        if (condition.isEmpty() && adds.isEmpty()) throw new IllegalArgumentException("no condition and no adds");
+        builds = cell(r, "builds");
+        if (!builds.isEmpty() && !builds.equals(HYPERSHUNT)) throw new IllegalArgumentException("unknown builds '" + builds + "'");
+        if (!builds.isEmpty() && !(condition.isEmpty() && adds.isEmpty())) throw new IllegalArgumentException("builds together with a condition or adds");
+        if (condition.isEmpty() && adds.isEmpty() && builds.isEmpty()) throw new IllegalArgumentException("no condition and no adds");
         removes = Cells.list(r.get("removes"));
         types = new LinkedHashSet<>(Cells.list(r.get("types")));
         needs = Cells.list(r.get("needs"));
@@ -65,9 +73,9 @@ public class ProjectRow {
         return out;
     }
 
-    /** The condition the row works on, for "one project per condition": its condition, else the one it adds. */
+    /** What the row works on, for "one project per condition": its condition, else the one it adds, else what it builds. */
     public String subject() {
-        return condition.isEmpty() ? adds : condition;
+        return !condition.isEmpty() ? condition : !adds.isEmpty() ? adds : builds;
     }
 
     /**

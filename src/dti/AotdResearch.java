@@ -18,7 +18,7 @@ import dti.logic.Items;
 import java.util.Collection;
 import java.util.List;
 
-/** The only class that touches AoTD. Call it only after Unlocks.aotd() says AoTD is on. */
+/** With {@link AotdHypershunts}, the only class that touches AoTD. Call it only after Unlocks.aotd() says AoTD is on. */
 final class AotdResearch {
     private AotdResearch() {}
 

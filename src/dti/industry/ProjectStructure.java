@@ -527,7 +527,7 @@ public class ProjectStructure extends BaseIndustry {
      * Ends with nothing changed: on the player's colony, the refund a shutdown would give now,
      * so none in step 2 or later of repeat mode.
      */
-    private void endUnused(String title, String... lines) {
+    protected void endUnused(String title, String... lines) {
         float refund = market.isPlayerOwned()
                 ? ProjectClock.shutdownRefund(paidCost(), Global.getSettings().getFloat("industryRefundFraction"), step()) : 0f;
         if (refund > 0f) {
@@ -1010,11 +1010,17 @@ public class ProjectStructure extends BaseIndustry {
 
     /** What a project does, for the tooltips: "removes Hot", "adds Mild Climate", "turns Poor Farmland into Adequate Farmland". */
     public static String does(DtiData.Project p) {
+        if (!p.builds.isEmpty()) return "builds a hypershunt at the star";
         // A ladder marker has no name for the player; the tooltip shows the planet type after the project.
         boolean adds = !p.adds.isEmpty() && !DtiData.ladder().marker(p.adds);
         if (p.condition.isEmpty()) return adds ? "adds " + Terraform.conditionName(p.adds) : "changes the planet";
         String removes = Terraform.conditionName(p.condition);
         return adds ? "turns " + removes + " into " + Terraform.conditionName(p.adds) : "removes " + removes;
+    }
+
+    /** What a project works on, as the lists show it: "Hot", "Hypershunt". */
+    public static String subjectName(DtiData.Project p) {
+        return p.builds.isEmpty() ? Terraform.conditionName(p.subject()) : "Hypershunt";
     }
 
     /** "1 day", "12 days". */

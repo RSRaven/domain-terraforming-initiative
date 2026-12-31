@@ -9,7 +9,7 @@ import com.fs.starfarer.api.campaign.rules.MemoryAPI;
 import com.fs.starfarer.api.impl.campaign.RuleBasedInteractionDialogPluginImpl;
 
 /**
- * Opens the rules dialog at an asteroid a mining station can be founded at. Nexerelin and DIY Planets open the same dialog
+ * Opens the rules dialog at an asteroid where a mining station can be founded, or which a Demiurge in the fleet can use. Nexerelin and DIY Planets open the same dialog
  * with the same $isAsteroid, so it does not matter whose pick the game takes: all the options show in it.
  */
 public class AsteroidDialog extends BaseCampaignPlugin {
@@ -30,7 +30,7 @@ public class AsteroidDialog extends BaseCampaignPlugin {
 
     @Override
     public PluginPick<InteractionDialogPlugin> pickInteractionDialogPlugin(SectorEntityToken target) {
-        if (!(target instanceof AsteroidAPI) || Stations.menu(target) == null) return null;
+        if (!(target instanceof AsteroidAPI) || Stations.menu(target) == null && Demiurge.menu(target) == null) return null;
         return new PluginPick<InteractionDialogPlugin>(new RuleBasedInteractionDialogPluginImpl(), PickPriority.MOD_GENERAL);
     }
 }

@@ -65,3 +65,11 @@ Anything you left here would be gone by the time you returned. A crew that stays
 defaultLeave:Leave","The game's extended mode shows no menu at an abandoned station of the core worlds (abandonedStationDisallowUseExt)"
 dtiStationOldExtendedSel,DialogOptionSelected,$option == dtiStation_oldLeave,DtiStation oldPriceLeave,,,
 dtiStationBackSel,DialogOptionSelected,$option == dtiStation_back,DtiStation back,,,
+dtiPlanetAsteroidOpen,OpenInteractionDialog,"$isAsteroid
+DtiPlanet canMake","ShowDefaultVisual
+PrintDescription 3
+FireAll PopulateOptions",Your $shipOrFleet approaches the asteroid.,,The Demiurge: dti.rules.DtiPlanet. The same row as for a mining station: it also works with those off
+dtiPlanetMakeOption,PopulateOptions,"$isAsteroid
+DtiPlanet canMake",DtiPlanet menu,,51:dtiPlanet_make:Make a planet,
+dtiPlanetMakeSel,DialogOptionSelected,$option == dtiPlanet_make,DtiPlanet page,,,
+dtiPlanetMakeYesSel,DialogOptionSelected,$option == dtiPlanet_makeYes,DtiPlanet make,,,
